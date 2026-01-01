@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星羽作品展示頁</title>
+
+        <style>
+        /* ================= 基本設定 ================= */
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            color: #2A3D6A;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(255,255,255,0.35), transparent 40%),
+                radial-gradient(circle at 80% 30%, rgba(255,255,255,0.25), transparent 40%),
+                radial-gradient(circle at 40% 80%, rgba(255,255,255,0.7), transparent 40%),
+                radial-gradient(circle at 90% 60%, rgba(255,255,255,0.5), transparent 40%),
+                linear-gradient(180deg, #EAF1FF, #FFFFFF);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ================= 飄落羽毛 / 星星背景 ================= */
+        .fall {
+            position: fixed;
+            width: 24px;
+            height: 24px;
+            pointer-events: none;
+            animation: fallAnim linear forwards;
+            z-index: 0;
+        }
+
+        @keyframes fallAnim {
+            0% { transform: translateY(-30px) rotate(0deg); opacity: 1; }
+            50% { transform: translateY(50vh) rotate(180deg); opacity: 0.8; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* ================= 輪播 ================= */
+        .carousel {
+            width: 100%;
+            margin: 80px 0;
+            position: relative;
+            overflow: hidden;
+            z-index: 5;
+        }
+
+        .carousel-track {
+            display: flex;
+            transition: transform 0.6s ease;
+        }
+
+        /* ================= 影片卡片 ================= */
+        .video-section {
+            min-width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 60px;
+            box-sizing: border-box;
+            gap: 40px;
+        }
+
+        .video-box {
+            width: 45%;
+            aspect-ratio: 16 / 9;
+            background: #DDE6F2;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(42,61,106,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .video-box:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 30px 60px rgba(42,61,106,0.25);
+        }
+
+        .video-box iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* ================= 文字 ================= */
+        .text-area {
+            width: 45%;
+        }
+
+        .text-area h2 {
+            font-size: 32px;
+            margin-bottom: 16px;
+        }
+
+        .text-area p {
+            font-size: 18px;
+            line-height: 1.8;
+            color: #4A5568;
+        }
+
+        .text-link {
+            display: inline-block;
+            margin-top: 16px;
+            color: #6D9CE8;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .text-link:hover {
+            text-decoration: underline;
+        }
+
+        /* ================= 箭頭 ================= */
+        .arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(42,61,106,0.7);
+            color: white;
+            border: none;
+            font-size: 32px;
+            padding: 12px 18px;
+            cursor: pointer;
+            border-radius: 50%;
+            z-index: 5;
+        }
+
+        .arrow.left { left: 20px; }
+        .arrow.right { right: 20px; }
+
+        .arrow:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* ================= 底部互動區 ================= */
+        .bottom-ui {
+            margin-top: 30px;
+            text-align: center;
+            position: relative;
+            z-index: 5;
+        }
+
+        /* 星點 */
+        .dots {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #C7D7F2;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: #6D9CE8;
+            box-shadow: 0 0 12px rgba(109,156,232,0.8);
+            transform: scale(1.3);
+        }
+
+        /* 進度條 */
+        .progress-bar {
+            width: 240px;
+            height: 4px;
+            background: #E5ECF8;
+            border-radius: 4px;
+            margin: 0 auto 18px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #6D9CE8, #A6C8FF);
+            transition: width 0.4s ease;
+        }
+
+        /* 行動按鈕 */
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .like-btn,
+        .sub-btn {
+            padding: 10px 18px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .like-btn {
+            background: #EEF4FF;
+            color: #2A3D6A;
+        }
+
+        .like-btn:hover {
+            background: #DCE8FF;
+            transform: translateY(-2px);
+        }
+
+        .sub-btn {
+            background: #6D9CE8;
+            color: white;
+            text-decoration: none;
+        }
+
+        .sub-btn:hover {
+            background: #5A8DE0;
+            transform: translateY(-2px);
+        }
+
+        /* 飛羽毛 / 星星互動 */
+        .flying {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            pointer-events: none;
+            animation: flyUp 1s ease-out forwards;
+        }
+
+        @keyframes flyUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            50% { transform: translateY(-50px) scale(1.3) rotate(15deg); opacity: 1; }
+            100% { transform: translateY(-120px) scale(0.5) rotate(45deg); opacity: 0; }
+        }
+        </style>
+    </head>
+
+    <body>
+
+    <div class="carousel">
+        <button class="arrow left" id="prevBtn">‹</button>
+        <button class="arrow right" id="nextBtn">›</button>
+
+        <div class="carousel-track" id="track">
+            <!-- 影片 1 -->
+            <section class="video-section">
+                <div class="video-box">
+                    <iframe src="https://www.youtube.com/embed/2rWMwCX4fP8" allowfullscreen></iframe>
+                </div>
+                <div class="text-area">
+                    <h2>[信長之野望-真戰] 新手開服完整攻略</h2>
+                    <p>
+                        快速掌握開服關鍵選擇，<br>
+                        七日活動、首儲月卡、<br>
+                        不抽卡也能順利開荒的實用配置。
+                    </p>
+                </div>
+            </section>
+            <!-- 影片 2 -->
+            <section class="video-section">
+                <div class="video-box">
+                    <iframe src="https://www.youtube.com/embed/VuRd7i4Oino" allowfullscreen></iframe>
+                </div>
+                <div class="text-area">
+                    <h2>[信長之野望-真戰] 武田信玄雙陣容推薦</h2>
+                    <p>
+                        深度解析武田信玄定位，<br>
+                        兩套主流實戰陣容，<br>
+                        不同紅度玩家的最佳選擇。
+                    </p>
+                </div>
+            </section>
+            <!-- 影片 3 -->
+            <section class="video-section">
+                <div class="video-box">
+                    <iframe src="https://www.youtube.com/embed/_Wamq_Bd7e4" allowfullscreen></iframe>
+                </div>
+                <div class="text-area">
+                    <h2>[信長之野望-真戰] 信物全時期最佳選擇</h2>
+                    <p>
+                        開荒到後期的信物配置思路，<br>
+                        避免踩雷、穩定成長。
+                    </p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- 底部互動 -->
+    <div class="bottom-ui">
+        <div class="dots" id="dots"></div>
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        <div class="actions">
+            <button class="like-btn" id="likeBtn">✨ 喜歡這支</button>
+            <a class="sub-btn" target="_blank"
+            href="https://www.youtube.com/@%E6%98%9F%E7%BE%BD_star">
+                📺 前往星羽頻道
+            </a>
+        </div>
+    </div>
+
+    <script>
+        let index = 0;
+        const track = document.getElementById("track");
+        const total = track.children.length;
+        const prevBtn = document.getElementById("prevBtn");
+        const nextBtn = document.getElementById("nextBtn");
+        const dotsContainer = document.getElementById("dots");
+        const progress = document.getElementById("progress");
+        const likeBtn = document.getElementById("likeBtn");
+
+        /* 建立星點 */
+        for (let i = 0; i < total; i++) {
+            const dot = document.createElement("div");
+            dot.className = "dot";
+            dot.onclick = () => { index = i; update(); };
+            dotsContainer.appendChild(dot);
+        }
+
+        /* 更新畫面 */
+        function update() {
+            track.style.transform = `translateX(-${index * 100}%)`;
+            prevBtn.disabled = index === 0;
+            nextBtn.disabled = index === total - 1;
+            document.querySelectorAll(".dot").forEach((d,i)=>d.classList.toggle("active",i===index));
+            progress.style.width = ((index+1)/total)*100+"%";
+        }
+
+        prevBtn.onclick = () => index>0 && (index--,update());
+        nextBtn.onclick = () => index<total-1 && (index++,update());
+        document.addEventListener("keydown", e => { if(e.key==="ArrowRight") nextBtn.click(); if(e.key==="ArrowLeft") prevBtn.click(); });
+        update();
+
+        /* 飛羽毛 / 星星互動 */
+        likeBtn.onclick = e => {
+            const rect = e.target.getBoundingClientRect();
+            for(let i=0;i<6;i++){
+                const f=document.createElement("div");
+                f.className="flying";
+                f.style.left=rect.left + rect.width/2 + (Math.random()*10)+"px";
+                f.style.top=rect.top+"px";
+                f.style.backgroundImage=Math.random()<0.5 
+                    ? "url('img/star.png')"
+                    : "url('img/月亮.jpg')";
+                f.style.backgroundSize="contain";
+                f.style.backgroundRepeat="no-repeat";
+                document.body.appendChild(f);
+                setTimeout(()=>f.remove(),1000);
+            }
+        };
+
+        /* 飄落羽毛背景 */
+        function createFalling() {
+            const f = document.createElement("div");
+            f.className = "fall";
+            f.style.left = Math.random()*window.innerWidth + "px";
+            f.style.backgroundImage = Math.random()<0.5 
+                ? "url('img/star.png')"
+                : "url('img/月亮.jpg')";
+            f.style.backgroundSize="contain";
+            f.style.backgroundRepeat="no-repeat";
+            f.style.animationDuration = 5 + Math.random()*5 + "s";
+            document.body.appendChild(f);
+            setTimeout(()=>f.remove(),10000);
+        }
+        setInterval(createFalling, 400);
+    </script>
+
+    </body>
+</html>

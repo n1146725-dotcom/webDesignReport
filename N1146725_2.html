@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N1146725_2 | 股價趨勢分析系統</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap"
+      rel="stylesheet">
+
+    <style>
+      :root {
+        --primary: #0f172a;
+        --accent: #3b82f6;
+        --up-color: #ef4444;
+        --down-color: #22c55e;
+        --bg: #f1f5f9;
+        --card-bg: #ffffff;
+      }
+
+      body {
+        font-family: 'Inter', 'Noto Sans TC', sans-serif;
+        background: var(--bg);
+        margin: 0;
+        color: #1e293b;
+        scroll-behavior: smooth;
+      }
+
+      nav {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        padding: 15px 30px;
+        display: flex;
+        gap: 20px;
+        border-bottom: 1px solid #e2e8f0;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+      }
+
+      nav a {
+        text-decoration: none;
+        color: var(--primary);
+        font-weight: 600;
+        font-size: 0.9rem;
+        padding: 8px 16px;
+        border-radius: 8px;
+        transition: 0.3s;
+        background: #f8fafc;
+      }
+
+      nav a:hover {
+        background: var(--accent);
+        color: white;
+      }
+
+      .header-section {
+        background: linear-gradient(135deg, var(--primary) 0%, #1e293b 100%);
+        color: white;
+        padding: 60px 20px;
+        text-align: center;
+      }
+
+      .header-section h1 {
+        margin: 0;
+        font-size: 2.2rem;
+        letter-spacing: 2px;
+      }
+
+      .header-section span {
+        color: var(--accent);
+        font-weight: 800;
+      }
+
+      /* 區塊連結樣式 */
+      .quick-links {
+        margin-top: 20px;
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+      }
+
+      .quick-links a {
+        color: #cbd5e1;
+        text-decoration: none;
+        font-size: 0.85rem;
+        padding: 5px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        transition: 0.3s;
+      }
+
+      .quick-links a:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: white;
+      }
+
+      #loadingOverlay {
+        position: fixed;
+        inset: 0;
+        background: white;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 2000;
+        transition: opacity 0.5s ease;
+      }
+
+      .loader-bar {
+        width: 250px;
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 20px;
+      }
+
+      .loader-fill {
+        width: 0%;
+        height: 100%;
+        background: var(--accent);
+        transition: width 0.4s ease;
+      }
+
+      main {
+        max-width: 1200px;
+        margin: -30px auto 50px;
+        padding: 0 20px;
+      }
+
+      .card {
+        background: var(--card-bg);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        margin-bottom: 30px;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+      }
+
+      h2 {
+        border-left: 6px solid var(--accent);
+        padding-left: 15px;
+        font-size: 1.4rem;
+        color: var(--primary);
+      }
+
+      .canvas-container {
+        width: 100%;
+        background: #fff;
+        padding: 10px 0;
+      }
+
+      canvas {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      .observation-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+      }
+
+      .obs-item {
+        background: #f8fafc;
+        padding: 20px;
+        border-radius: 15px;
+        border: 1px solid #edf2f7;
+      }
+
+      .obs-item h3 {
+        margin-top: 0;
+        font-size: 1.1rem;
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .obs-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        font-size: 0.95rem;
+        line-height: 2;
+      }
+
+      .signal-buy {
+        background: #fee2e2;
+        color: #ef4444;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-weight: bold;
+      }
+
+      .table-container {
+        overflow-x: auto;
+        margin-top: 10px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th {
+        background: #f1f5f9;
+        color: #475569;
+        font-weight: 700;
+        text-align: left;
+        padding: 15px;
+        border-bottom: 2px solid #e2e8f0;
+      }
+
+      td {
+        padding: 12px 15px;
+        border-bottom: 1px solid #f1f5f9;
+        color: #334155;
+      }
+
+      tr:hover {
+        background: #f8fafc;
+      }
+
+      .price-up {
+        color: var(--up-color);
+        font-weight: 600;
+      }
+
+      .price-down {
+        color: var(--down-color);
+        font-weight: 600;
+      }
+    </style>
+
+    <script>
+      const urlParams = new URLSearchParams(window.location.search);
+      const stockCode = urlParams.get('code') || '2330';
+
+      window.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('displayCode').textContent = stockCode;
+        loadDataWithProgress();
+      });
+
+      async function loadDataWithProgress() {
+        const fill = document.querySelector('.loader-fill');
+        const overlay = document.getElementById('loadingOverlay');
+
+        fill.style.width = '30%';
+
+        try {
+          const response = await fetch(`stkdata/${stockCode}.csv`);
+
+          // 錯誤處理：若讀取失敗，彈窗警告並回原頁面
+          if (!response.ok) {
+            alert(`錯誤：找不到股票代號 ${stockCode} 的數據檔案。將返回公司資訊頁。`);
+            window.location.href = "N1146725_1.html";
+            return;
+          }
+
+          fill.style.width = '70%';
+          const csvText = await response.text();
+
+          fill.style.width = '100%';
+          setTimeout(() => {
+            overlay.style.opacity = '0';
+            setTimeout(() => overlay.style.display = 'none', 500);
+            processAndRender(csvText);
+          }, 400);
+
+        } catch (err) {
+          console.error(err);
+          alert("資料讀取過程發生未預期錯誤。");
+          window.location.href = "N1146725_1.html";
+        }
+      }
+
+      function processAndRender(csvText) {
+        const lines = csvText.trim().split('\n');
+        const data = lines.slice(1).map(line => {
+          const [date, open, high, low, close, volume] = line.split(',');
+          return {
+            date,
+            open: parseFloat(open), high: parseFloat(high),
+            low: parseFloat(low), close: parseFloat(close),
+            volume: parseInt(volume)
+          };
+        }).filter(d => !isNaN(d.close));
+
+        drawKLineChart(data);
+        generateAnalysis(data);
+        renderDataTable(data);
+      }
+
+      function drawKLineChart(data) {
+        const canvas = document.getElementById('klineCanvas');
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = canvas.offsetWidth * dpr;
+        canvas.height = 550 * dpr; // 增加一點空間給 X 軸日期
+        ctx.scale(dpr, dpr);
+
+        const padding = { top: 40, right: 70, bottom: 80, left: 60 };
+        const width = canvas.offsetWidth - padding.left - padding.right;
+        const height = 320;
+        const volHeight = 70;
+
+        const maxP = Math.max(...data.map(d => d.high));
+        const minP = Math.min(...data.map(d => d.low));
+        const maxV = Math.max(...data.map(d => d.volume));
+        const barW = width / data.length;
+
+        const getY = (p) => padding.top + (1 - (p - minP) / (maxP - minP)) * height;
+
+        // 1. 繪製 Y 軸格線與價格
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 1;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i <= 5; i++) {
+          const y = padding.top + (height / 5) * i;
+          ctx.beginPath(); ctx.moveTo(padding.left, y); ctx.lineTo(padding.left + width, y); ctx.stroke();
+          const priceLabel = maxP - ((maxP - minP) / 5) * i;
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '11px Inter';
+          ctx.fillText(priceLabel.toFixed(1), padding.left + width + 10, y);
+        }
+
+        // 2. 繪製 K 線與 X 軸日期
+        data.forEach((d, i) => {
+          const x = padding.left + i * barW + barW / 2;
+          const isUp = d.close >= d.open;
+          const color = isUp ? '#ef4444' : '#22c55e';
+
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+
+          // 影線
+          ctx.beginPath();
+          ctx.moveTo(x, getY(d.high));
+          ctx.lineTo(x, getY(d.low));
+          ctx.stroke();
+
+          // 實體
+          const bodyTop = getY(Math.max(d.open, d.close));
+          const bodyBottom = getY(Math.min(d.open, d.close));
+          ctx.fillRect(x - (barW * 0.35), bodyTop, barW * 0.7, Math.max(bodyBottom - bodyTop, 1));
+
+          // 成交量 (放置在 K 線下方)
+          const vBaseY = padding.top + height + 30;
+          const vH = (d.volume / maxV) * volHeight;
+          ctx.globalAlpha = 0.3;
+          ctx.fillRect(x - (barW * 0.35), vBaseY + volHeight - vH, barW * 0.7, vH);
+          ctx.globalAlpha = 1.0;
+
+          // 3. X 軸參考日期 (補強)
+          // 每隔幾天顯示一個日期，或是在第一天與最後一天顯示
+          const step = Math.ceil(data.length / 8);
+          if (i % step === 0 || i === data.length - 1) {
+            ctx.save();
+            ctx.fillStyle = '#64748b';
+            ctx.font = '11px Inter';
+            ctx.textAlign = 'center';
+            // 繪製刻度
+            ctx.beginPath();
+            ctx.moveTo(x, padding.top + height);
+            ctx.lineTo(x, padding.top + height + 5);
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.stroke();
+            // 繪製日期文字 (旋轉以避免擠壓)
+            ctx.translate(x, padding.top + height + 15);
+            // ctx.rotate(Math.PI / 4); // 若日期太長可考慮旋轉
+            ctx.fillText(d.date.replace(/^\d{4}-/, ''), 0, 10);
+            ctx.restore();
+          }
+        });
+
+        // 繪製 X 軸底線
+        ctx.beginPath();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.moveTo(padding.left, padding.top + height);
+        ctx.lineTo(padding.left + width, padding.top + height);
+        ctx.stroke();
+      }
+
+      function generateAnalysis(data) {
+        const sortedHigh = [...data].sort((a, b) => b.high - a.high);
+        const sortedLow = [...data].sort((a, b) => a.low - b.low);
+
+        const buys = [], sells = [], gaps = [];
+        for (let i = 3; i < data.length; i++) {
+          if (data[i].close > Math.max(data[i - 1].high, data[i - 2].high)) buys.push(data[i].date);
+          if (data[i].close < Math.min(data[i - 1].low, data[i - 2].low)) sells.push(data[i].date);
+
+          const gapVal = Math.abs(data[i].open - data[i - 1].close);
+          gaps.push({ date: data[i].date, val: gapVal, price: data[i].open });
+        }
+
+        const topGaps = gaps.sort((a, b) => b.val - a.val).slice(0, 3);
+
+        document.getElementById('observationContent').innerHTML = `
+                <div class="observation-grid">
+                    <div class="obs-item">
+                        <h3>📈 價格區間統計</h3>
+                        <ul class="obs-list">
+                            <li>區間最高價: <b class="price-up">${sortedHigh[0].high}</b> (${sortedHigh[0].date})</li>
+                            <li>區間最低價: <b class="price-down">${sortedLow[0].low}</b> (${sortedLow[0].date})</li>
+                        </ul>
+                    </div>
+                    <div class="obs-item">
+                        <h3>🚨 技術訊號偵測</h3>
+                        <ul class="obs-list">
+                            <li>潛在買進日: ${buys.slice(-3).map(d => `<span class="signal-buy">${d}</span>`).join(' ')}</li>
+                            <li>潛在賣出日: ${sells.slice(-3).map(d => `<b>${d}</b>`).join(' ')}</li>
+                        </ul>
+                    </div>
+                    <div class="obs-item">
+                        <h3>波動跳空排行 (前三名)</h3>
+                        <ul class="obs-list">
+                            ${topGaps.map(g => `<li>${g.date}: 缺口 <b>${g.val.toFixed(1)}</b> (開盤 ${g.price})</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `;
+      }
+
+      function renderDataTable(data) {
+        const display = data.slice(-15).reverse();
+        let html = `<table><tr><th>日期</th><th>開盤</th><th>最高</th><th>最低</th><th>收盤</th><th>成交量</th></tr>`;
+        display.forEach(d => {
+          html += `<tr>
+                    <td>${d.date}</td>
+                    <td>${d.open}</td>
+                    <td>${d.high}</td>
+                    <td>${d.low}</td>
+                    <td class="${d.close >= d.open ? 'price-up' : 'price-down'}">${d.close}</td>
+                    <td>${d.volume.toLocaleString()}</td>
+                </tr>`;
+        });
+        document.getElementById('tableContent').innerHTML = html + `</table>`;
+      }
+    </script>
+  </head>
+
+  <body>
+
+    <div id="loadingOverlay">
+      <h2 id="loadingText">分析引擎啟動中...</h2>
+      <div class="loader-bar">
+        <div class="loader-fill"></div>
+      </div>
+    </div>
+
+    <nav>
+      <a href="index.html">🏠 返回首頁</a>
+      <a href="N1146725_1.html">🏢 返回公司資訊</a>
+    </nav>
+
+    <div class="header-section">
+      <h1>股票代號：<span id="displayCode">----</span> 趨勢分析</h1>
+      <p>核心基本面研究系統 - 技術指標觀察模組</p>
+
+      <div class="quick-links">
+        <a href="#kline-section">📊 K 線圖表</a>
+        <a href="#analysis-section">🔍 趨勢報告</a>
+        <a href="#table-section">📅 歷史數據</a>
+      </div>
+    </div>
+
+    <main>
+      <section class="card" id="kline-section">
+        <h2>📊 標準 K 線與交易量圖表</h2>
+        <div class="canvas-container">
+          <canvas id="klineCanvas"></canvas>
+        </div>
+      </section>
+
+      <section class="card" id="analysis-section">
+        <h2>🔍 趨勢量化觀察報告</h2>
+        <div id="observationContent"></div>
+      </section>
+
+      <section class="card" id="table-section">
+        <h2>📅 歷史行情明細 (Recent 15)</h2>
+        <div id="tableContent" class="table-container"></div>
+      </section>
+    </main>
+
+    <footer style="text-align:center; padding: 40px; color: #94a3b8; font-size: 0.8rem;">
+      © 2025 N1146725 核心基本面研究系統
+    </footer>
+
+  </body>
+
+</html>

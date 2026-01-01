@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Aesthetics - Page 3</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Noto+Sans+TC:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 全域設定 (Reset) --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Noto Sans TC', sans-serif; 
+            background-color: #f4f4f4; /* 淺灰白背景 */
+            color: #333; 
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        /* --- Header: 極簡風格 --- */
+        header { 
+            padding: 120px 20px 80px; 
+            background-color: #fff;
+            text-align: center;
+            margin-bottom: 0; /* 與下方圖片無縫接軌 */
+        }
+        h1 { 
+            font-family: 'Playfair Display', serif; /* 優雅的襯線體 */
+            font-size: 3.5em; 
+            color: #1a1a1a;
+            letter-spacing: 2px; 
+            margin-bottom: 15px;
+            font-weight: 400;
+        }
+        .subtitle { 
+            font-size: 1rem; 
+            letter-spacing: 4px; 
+            color: #888; 
+            text-transform: uppercase; 
+            font-weight: 300;
+            position: relative;
+            display: inline-block;
+        }
+        .subtitle::after {
+            content: ''; display: block; width: 40px; height: 1px; background: #333;
+            margin: 20px auto 0;
+        }
+
+        /* --- Slider 區塊 (核心) --- */
+        .slider-section {
+            width: 100%; 
+            max-width: 1200px; /* 加寬視野 */
+            margin: 0 auto; 
+            position: relative; 
+            user-select: none; -webkit-user-select: none;
+            padding: 0 20px;
+        }
+        
+        .slider-container {
+            position: relative; 
+            width: 100%; 
+            height: 60vh; /* 使用視窗高度比例，更有張力 */
+            min-height: 500px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1); /* 柔和陰影 */
+            cursor: ew-resize;
+            touch-action: pan-y; /* 修正手機滑動問題 */
+            background: #e0e0e0; /* 預載背景色 */
+        }
+
+        /* 底層圖片 (AFTER - 完工) */
+        .img-base { 
+            width: 100%; height: 100%; 
+            /* 換了一張更明亮、極簡的室內設計圖 */
+            background-image: url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        /* 上層圖片容器 (BEFORE - 施工) */
+        .img-overlay-wrapper {
+            position: absolute; top: 0; left: 0; height: 100%; width: 50%;
+            overflow: hidden; 
+            border-right: 1px solid #fff; /* 改用白色細線 */
+            background: #f4f4f4;
+            will-change: width;
+        }
+
+        /* 上層圖片 (BEFORE) */
+        .img-overlay { 
+            width: 1200px; /* 需配合 JS */
+            height: 100%; display: block;
+            /* 工地照片 */
+            background-image: url('https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+            filter: grayscale(100%) contrast(1.2); /* 讓施工圖變黑白，對比更強烈 */
+        }
+        
+        /* 滑動手把 - 極簡圓形 */
+        .handle {
+            position: absolute; top: 50%; left: 50%;
+            width: 50px; height: 50px; border-radius: 50%;
+            background: #fff; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transform: translate(-50%, -50%);
+            display: flex; justify-content: center; align-items: center;
+            cursor: ew-resize; z-index: 10;
+            pointer-events: none; /* 讓點擊穿透 */
+        }
+        /* 左右箭頭圖示 */
+        .handle::after { 
+            content: ''; 
+            width: 0; height: 0; 
+            border-style: solid; 
+            border-width: 6px 8px 6px 0; 
+            border-color: transparent #333 transparent transparent; 
+            margin-right: 4px;
+        }
+        .handle::before { 
+            content: ''; 
+            width: 0; height: 0; 
+            border-style: solid; 
+            border-width: 6px 0 6px 8px; 
+            border-color: transparent transparent transparent #333; 
+            margin-left: 4px;
+        }
+
+        .slider-hint {
+            text-align: center; margin-top: 15px;
+            font-size: 0.85em; color: #999; letter-spacing: 1px;
+        }
+
+        /* --- 數據區塊 --- */
+        .stats-section {
+            max-width: 1000px; margin: 100px auto;
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            padding: 0 20px;
+        }
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+            border-right: 1px solid #ddd;
+        }
+        .stat-card:last-child { border-right: none; }
+        
+        .stat-num { 
+            font-family: 'Playfair Display', serif; 
+            font-size: 3em; 
+            color: #333; 
+            line-height: 1;
+            margin-bottom: 10px; 
+        }
+        .stat-desc { 
+            font-size: 0.9em; 
+            color: #777; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+        }
+
+        /* --- 文字敘述區 --- */
+        .text-section {
+            background: #fff;
+            padding: 80px 20px;
+            text-align: center;
+        }
+        .text-container { max-width: 700px; margin: 0 auto; }
+        
+        .text-section h3 { 
+            font-family: 'Playfair Display', serif; 
+            font-size: 2em; 
+            color: #222; 
+            margin-bottom: 30px; 
+        }
+        .text-section p { 
+            color: #555; 
+            font-weight: 300; 
+            font-size: 1.05em;
+            text-align: justify;
+        }
+        /* 首字放大設計 */
+        .text-section p::first-letter {
+            float: left; font-size: 3.5em; line-height: 0.8; margin-right: 10px; color: #1a1a1a; font-family: 'Playfair Display';
+        }
+
+        /* --- Footer --- */
+        footer {
+            background-color: #f4f4f4; padding: 50px 0; text-align: center;
+            font-size: 0.9em; color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .stats-section { grid-template-columns: 1fr; gap: 20px; }
+            .stat-card { border-right: none; border-bottom: 1px solid #eee; padding-bottom: 30px; }
+            .stat-card:last-child { border-bottom: none; }
+            h1 { font-size: 2.5em; }
+            .slider-container { height: 400px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Space & Aesthetics</h1>
+        <div class="subtitle">RENOVATION PROJECT 2025</div>
+    </header>
+
+    <div class="slider-section">
+        <div class="slider-container" id="slider">
+            <div class="img-base"></div>
+            
+            <div class="img-overlay-wrapper" id="overlay">
+                <div class="img-overlay" id="overlayInner"></div>
+            </div>
+            
+            <div class="handle" id="handle"></div>
+        </div>
+        <p class="slider-hint">DRAG TO EXPLORE</p>
+    </div>
+
+    <div class="stats-section">
+        <div class="stat-card">
+            <div class="stat-num">90</div>
+            <div class="stat-desc">Days of Work</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num">300</div>
+            <div class="stat-desc">Square Meters</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num">100%</div>
+            <div class="stat-desc">Satisfaction</div>
+        </div>
+    </div>
+
+    <section class="text-section">
+        <div class="text-container">
+            <h3>Philosophy of Void</h3>
+            <p>
+                真正的奢華，不是填滿空間，而是把空間還給生活。這個改造案將原本擁擠陰暗的結構（Before）徹底拆解，引入自然光與空氣流動。我們保留了建築最原始的肌理，並以極簡的線條重新勾勒生活的邊界。當陽光灑落在純白的牆面上，光影的變化就是最好的裝飾。這不僅僅是修復一棟房子，更是修復居住者與環境的關係。
+            </p>
+        </div>
+    </section>
+
+    <footer>
+        
+    </footer>
+
+    <script>
+        const slider = document.getElementById('slider');
+        const overlay = document.getElementById('overlay');
+        const overlayInner = document.getElementById('overlayInner');
+        const handle = document.getElementById('handle');
+
+        let isDown = false;
+
+        // RWD 調整
+        function resizeOverlay() {
+            overlayInner.style.width = slider.offsetWidth + 'px';
+        }
+        window.addEventListener('resize', resizeOverlay);
+        resizeOverlay();
+
+        // 事件監聽 (支援滑鼠與觸控)
+        slider.addEventListener('mousedown', start);
+        slider.addEventListener('touchstart', start);
+
+        window.addEventListener('mouseup', end);
+        window.addEventListener('touchend', end);
+
+        window.addEventListener('mousemove', move);
+        slider.addEventListener('touchmove', move);
+
+        function start(e) {
+            isDown = true;
+            move(e);
+        }
+
+        function end() {
+            isDown = false;
+        }
+
+        function move(e) {
+            if (!isDown) return;
+            if(!e.type.includes('touch')) e.preventDefault(); // 滑鼠模式防止選取
+
+            let clientX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
+            let rect = slider.getBoundingClientRect();
+            let x = clientX - rect.left;
+
+            if (x < 0) x = 0;
+            if (x > rect.width) x = rect.width;
+
+            overlay.style.width = x + 'px';
+            handle.style.left = x + 'px';
+        }
+    </script>
+</body>
+</html>

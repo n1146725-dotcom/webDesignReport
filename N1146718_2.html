@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>虛擬城市環狀捷運公司 - 智慧旅程規劃</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap');
+        
+        :root {
+            --mrt-yellow: #FFD700;
+            --mrt-blue: #1A365D;
+            --mrt-accent: #3182CE;
+            --mrt-bg: #F8FAFC;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--mrt-bg);
+            color: #1a202c;
+        }
+
+        /* 地圖相關樣式 */
+        #mrt-map-container {
+            position: relative;
+            width: 460px;
+            height: 460px;
+            margin: 0 auto;
+            background: radial-gradient(circle, #ffffff 0%, #f0f4f8 100%);
+            border-radius: 50%;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .circle-track {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            border: 12px solid var(--mrt-yellow);
+            transform: translate(-50%, -50%);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .mrt-station {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 4px solid white;
+            background-color: var(--mrt-blue);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            z-index: 10;
+        }
+
+        .mrt-station:hover {
+            transform: scale(1.3);
+            background-color: var(--mrt-accent);
+            box-shadow: 0 0 15px rgba(49, 130, 206, 0.5);
+        }
+
+        .selected-start {
+            background-color: #10B981 !important;
+            border-color: #ECFDF5;
+            transform: scale(1.5);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.6);
+        }
+
+        .selected-end {
+            background-color: #EF4444 !important;
+            border-color: #FEF2F2;
+            transform: scale(1.5);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.6);
+        }
+
+        .station-label {
+            position: absolute;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--mrt-blue);
+            background: rgba(255,255,255,0.8);
+            padding: 2px 6px;
+            border-radius: 4px;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        /* 彈出視窗動畫 */
+        .modal {
+            transition: opacity 0.3s ease, visibility 0.3s;
+            visibility: hidden;
+            opacity: 0;
+        }
+        
+        .modal.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* 特色站點卡片配色 */
+        .feature-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 380px;
+        }
+        .feature-card:hover { 
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .card-a1 { background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); border-left: 8px solid #0284c7; }
+        .card-a2 { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-left: 8px solid #d97706; }
+        .card-a3 { background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); border-left: 8px solid #16a34a; }
+        .card-a4 { background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%); border-left: 8px solid #7c3aed; }
+        .card-a5 { background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%); border-left: 8px solid #db2777; }
+        .card-a6 { background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%); border-left: 8px solid #ea580c; }
+        .card-a7 { background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%); border-left: 8px solid #475569; }
+        .card-a8 { background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%); border-left: 8px solid #0891b2; }
+
+        .station-bg-icon {
+            position: absolute;
+            right: 0px;
+            top: 20px;
+            font-size: 4rem;
+            opacity: 0.1;
+            transform: rotate(-15deg);
+            pointer-events: none;
+        }
+
+        .interaction-area {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(4px);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center pb-12">
+
+    <!-- 導覽列 -->
+    <nav class="w-full bg-slate-900 shadow-lg mb-8">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-yellow-400 p-2 rounded-lg">
+                        <svg class="w-8 h-8 text-slate-900" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2c-4.418 0-8 3.582-8 8v7c0 .552.448 1 1 1h14c.552 0 1-.448 1-1v-7c0-4.418-3.582-8-8-8zm4 11h-8v-3h8v3zm-4-9c3.309 0 6 2.691 6 6h-12c0-3.309 2.691-6 6-6z"/></svg>
+                    </div>
+                    <div>
+                        <span class="block font-black text-2xl text-white leading-none tracking-tight">虛擬城市環狀捷運公司</span>
+                        <span class="text-yellow-400 text-xs tracking-[0.2em] font-bold uppercase opacity-80">Smart Transit System</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <button onclick="openModal('time-modal')" class="text-slate-300 hover:text-yellow-400 transition font-medium flex items-center">
+                        <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        班次時間
+                    </button>
+                    <button onclick="openModal('news-modal')" class="text-slate-300 hover:text-yellow-400 transition font-medium flex items-center">
+                        <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                        最新公告
+                    </button>
+                    <button onclick="openModal('features-modal')" class="bg-yellow-400 text-slate-900 px-4 py-2 rounded-full font-bold hover:bg-yellow-300 transition flex items-center shadow-lg shadow-yellow-400/20">
+                        <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-7.714 2.143L11 21l-2.286-6.857L1 12l7.714-2.143L11 3z"></path></svg>
+                        站點探索互動
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="w-full max-w-6xl px-6 grid grid-cols-1 lg:grid-cols-12 gap-10">
+        
+        <!-- 左側地圖區 -->
+        <div class="lg:col-span-7 flex flex-col items-center">
+            <!-- 強化後的操作指示 -->
+            <div class="w-full bg-slate-900 p-6 rounded-3xl shadow-xl mb-8 transform hover:scale-[1.01] transition-transform border-b-4 border-yellow-400">
+                <p id="status" class="text-center py-2 px-4 text-white text-xl font-black tracking-wide">
+                    請於下方圓環地圖點選您的 <span class="text-yellow-400 underline decoration-2 underline-offset-4">起點站</span>
+                </p>
+            </div>
+
+            <div id="mrt-map-container" class="shadow-xl border-8 border-white">
+                <div class="circle-track"></div>
+                <div id="station-list"></div>
+                
+                <!-- 中心裝飾 -->
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
+                    <div class="text-slate-200 font-black text-5xl opacity-20 italic">環狀線</div>
+                </div>
+            </div>
+
+            <div class="mt-10 flex space-x-4 w-full justify-center">
+                <button onclick="resetSelection()" class="group flex items-center bg-white border-2 border-slate-200 text-slate-500 hover:border-red-200 hover:text-red-500 font-bold py-3 px-8 rounded-2xl transition duration-300">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    清除重設
+                </button>
+                <button onclick="displayResult()" class="flex items-center bg-slate-900 text-white font-bold py-3 px-10 rounded-2xl shadow-lg hover:bg-slate-800 transform hover:-translate-y-1 transition duration-300">
+                    確認行程
+                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 右側結果區 -->
+        <div class="lg:col-span-5">
+            <div id="result-panel" class="bg-white p-8 rounded-[2rem] shadow-xl border border-slate-50 h-full flex flex-col">
+                <div class="flex items-center space-x-3 mb-8">
+                    <div class="bg-indigo-600 p-2 rounded-xl shadow-lg shadow-indigo-100">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+                    </div>
+                    <h2 class="text-2xl font-black text-slate-800 italic tracking-tight">行程詳情</h2>
+                </div>
+                
+                <div id="result-message" class="flex-grow flex flex-col justify-center items-center text-center space-y-4">
+                    <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center">
+                        <svg class="w-10 h-10 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                    </div>
+                    <p class="text-slate-400 font-medium max-w-[200px]">請點選地圖上的起訖站點，我們將為您規劃行程。</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 彈出視窗：時刻表 -->
+    <div id="time-modal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm px-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-8 shadow-2xl transform transition-all">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-black text-slate-800 italic">班次時刻表</h3>
+                <button onclick="closeModal('time-modal')" class="p-2 hover:bg-slate-100 rounded-full transition">
+                    <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-2 h-6 bg-yellow-400 rounded-full"></div>
+                        <span class="font-bold text-slate-700">營運發車頻率</span>
+                    </div>
+                    <ul class="space-y-3">
+                        <li class="flex justify-between items-center text-slate-600">
+                            <span>尖峰時段 (07:00-09:00)</span>
+                            <span class="font-black text-slate-800">4-6 分鐘</span>
+                        </li>
+                        <li class="flex justify-between items-center text-slate-600">
+                            <span>離峰時段</span>
+                            <span class="font-black text-slate-800">8-10 分鐘</span>
+                        </li>
+                        <li class="flex justify-between items-center text-slate-600">
+                            <span>深夜時段 (23:00後)</span>
+                            <span class="font-black text-slate-800">12-15 分鐘</span>
+                        </li>
+                    </ul>
+                </div>
+                <p class="text-center text-sm text-slate-400">※ 末班車於各端點站 00:00 對發</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 彈出視窗：各站特色 & 互動功能 -->
+    <div id="features-modal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm px-4">
+        <div class="bg-white rounded-[2.5rem] max-w-5xl w-full p-8 shadow-2xl max-h-[85vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-8 sticky top-0 bg-white/95 backdrop-blur py-2 z-20">
+                <h3 class="text-3xl font-black text-slate-800 italic">站點探索與市民評論</h3>
+                <button onclick="closeModal('features-modal')" class="p-2 hover:bg-slate-100 rounded-full transition">
+                    <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <div id="feature-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- 由 JavaScript 動態生成，包含互動功能 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 彈出視窗：公告 -->
+    <div id="news-modal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm px-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-8 shadow-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-black text-slate-800 italic">最新公告</h3>
+                <button onclick="closeModal('news-modal')" class="p-2 hover:bg-slate-100 rounded-full transition">
+                    <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div class="p-5 bg-orange-100 rounded-2xl border-2 border-orange-300">
+                    <div class="flex items-center mb-2">
+                        <svg class="w-5 h-5 text-orange-600 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                        <p class="text-sm font-black text-orange-800 tracking-wider">安全宣導</p>
+                    </div>
+                    <p class="font-bold text-orange-900 leading-relaxed">請提高警覺注意周遭人事物，如遇緊急狀況請按緊急通話鈕。</p>
+                </div>
+
+                <div class="p-4 bg-red-50 rounded-2xl border border-red-100 opacity-80">
+                    <p class="text-xs font-black text-red-500 mb-1 uppercase tracking-widest">系統通知</p>
+                    <p class="font-bold text-red-800">凌晨系統維護作業</p>
+                    <p class="text-sm text-red-700/70">本週六 01:00 - 04:00 將進行支付系統優化作業。</p>
+                </div>
+                
+                <div class="p-4 bg-emerald-50 rounded-2xl border border-emerald-100 opacity-80">
+                    <p class="text-xs font-black text-emerald-500 mb-1 uppercase tracking-widest">活動快訊</p>
+                    <p class="font-bold text-emerald-800">乘車抽好禮活動</p>
+                    <p class="text-sm text-emerald-700/70">慶祝累積運量突破千萬，持記名悠遊卡即可參加抽獎。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let startStation = null;
+        let endStation = null;
+        const STATIONS = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8"];
+        const FARE_PER_STOP = 20;
+        const TIME_PER_STOP_MINUTES = 5;
+
+        // 站點資料擴充互動屬性
+        const STATION_INFO = {
+            "A1": { title: "市中心樞紐", icon: "🏢", color: "card-a1", desc: "連接各大商業中心與轉運站，擁有全台最完善的地下步行系統與科技導引指標。", likes: 124, dislikes: 3, comments: ["轉乘很方便！", "廁所很乾淨。"] },
+            "A2": { title: "歷史文化館", icon: "🏛️", color: "card-a2", desc: "站體保留舊鐵路宿舍紅磚風格，站內設有微型博物館展示城市百年變遷。", likes: 89, dislikes: 1, comments: ["很有文青氣息～"] },
+            "A3": { title: "創意園區站", icon: "🎨", color: "card-a3", desc: "站體牆面開放當地藝術家彩繪，定期舉辦捷運音樂會，是許多年輕人拍照打卡的熱點。", likes: 210, dislikes: 5, comments: ["每次來都有新畫作。"] },
+            "A4": { title: "科技園區站", icon: "💻", color: "card-a4", desc: "本站採用全自動 AI 閘門與機器人客服，是城市智慧化的代表站點，設有大型共用工作空間。", likes: 67, dislikes: 8, comments: ["機器人很可愛。"] },
+            "A5": { title: "櫻花公園站", icon: "🌸", color: "card-a5", desc: "出口即是大片櫻花林，每年春季吸引大批人潮，站體屋頂採透明採光，引進自然景觀。", likes: 342, dislikes: 2, comments: ["春天真的很美！"] },
+            "A6": { title: "國際金融站", icon: "📈", color: "card-a6", desc: "站內設有即時全球股市走廊與 VIP 等候室，站點連接多棟金融摩天大樓，商務氣息濃厚。", likes: 45, dislikes: 12, comments: ["冷氣很強。"] },
+            "A7": { title: "山景步道站", icon: "⛰️", color: "card-a7", desc: "站點位置較高，可俯瞰整個城市環狀線，設有直達步道通往知名的森林公園。", likes: 156, dislikes: 4, comments: ["視野超棒！"] },
+            "A8": { title: "濱海休閒區", icon: "🌊", color: "card-a8", desc: "本線唯一的靠海站點，站內提供單車租借服務，出口銜接 10 公里的黃金海岸線。", likes: 278, dislikes: 6, comments: ["單車道很平坦。"] }
+        };
+
+        function openModal(id) { 
+            document.getElementById(id).classList.add('active'); 
+            if (id === 'features-modal') renderFeatureGrid();
+        }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        // 渲染帶有互動功能的站點探索網格
+        function renderFeatureGrid() {
+            const grid = document.getElementById('feature-grid');
+            grid.innerHTML = '';
+            
+            Object.keys(STATION_INFO).forEach(id => {
+                const info = STATION_INFO[id];
+                const card = document.createElement('div');
+                card.className = `feature-card ${info.color}`;
+                
+                card.innerHTML = `
+                    <div>
+                        <span class="station-bg-icon">${info.icon}</span>
+                        <span class="inline-block bg-white/40 text-slate-800 text-xs font-black px-2 py-1 rounded-md mb-2">${id} 站點</span>
+                        <h4 class="text-2xl font-black text-slate-900 mb-2">${info.title}</h4>
+                        <p class="text-slate-800/80 text-sm leading-relaxed font-medium">${info.desc}</p>
+                    </div>
+
+                    <div class="interaction-area shadow-inner">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex space-x-2">
+                                <button onclick="handleVote('${id}', 'likes')" class="flex items-center space-x-1 bg-white/60 hover:bg-emerald-500 hover:text-white px-3 py-1 rounded-full transition text-xs font-bold">
+                                    <span>👍</span><span id="${id}-likes">${info.likes}</span>
+                                </button>
+                                <button onclick="handleVote('${id}', 'dislikes')" class="flex items-center space-x-1 bg-white/60 hover:bg-red-500 hover:text-white px-3 py-1 rounded-full transition text-xs font-bold">
+                                    <span>👎</span><span id="${id}-dislikes">${info.dislikes}</span>
+                                </button>
+                            </div>
+                            <span class="text-[10px] font-black text-slate-500 uppercase opacity-60">市民互動區</span>
+                        </div>
+                        
+                        <div class="text-xs space-y-1 overflow-y-auto max-h-20 mb-3" id="${id}-comments">
+                            ${info.comments.map(c => `<div class="bg-white/30 p-2 rounded-lg italic">「${c}」</div>`).join('')}
+                        </div>
+
+                        <div class="flex space-x-2">
+                            <input id="${id}-input" type="text" placeholder="留句話..." class="flex-grow text-xs px-3 py-2 rounded-lg bg-white/80 border-none focus:ring-2 focus:ring-slate-400 outline-none">
+                            <button onclick="addComment('${id}')" class="bg-slate-800 text-white px-3 py-2 rounded-lg text-xs font-bold">傳送</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // 互動邏輯
+        function handleVote(id, type) {
+            STATION_INFO[id][type]++;
+            document.getElementById(`${id}-${type}`).innerText = STATION_INFO[id][type];
+        }
+
+        function addComment(id) {
+            const input = document.getElementById(`${id}-input`);
+            const text = input.value.trim();
+            if (!text) return;
+            
+            STATION_INFO[id].comments.unshift(text);
+            if (STATION_INFO[id].comments.length > 5) STATION_INFO[id].comments.pop(); // 只保留最近5條
+            
+            const commentContainer = document.getElementById(`${id}-comments`);
+            commentContainer.innerHTML = STATION_INFO[id].comments.map(c => `<div class="bg-white/30 p-2 rounded-lg italic">「${c}」</div>`).join('');
+            input.value = '';
+        }
+
+        // 地圖邏輯與上個版本一致
+        function drawCircularStations() {
+            const container = document.getElementById('station-list');
+            const radius = 180;
+            const centerX = 230;
+            const centerY = 230;
+
+            STATIONS.forEach((name, i) => {
+                const angle = (i * 45 - 90) * (Math.PI / 180);
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'absolute';
+                wrapper.style.left = `${x}px`;
+                wrapper.style.top = `${y}px`;
+                wrapper.style.transform = 'translate(-50%, -50%)';
+
+                const labelOffset = (i <= 1 || i >= 7) ? 'bottom: 38px' : 'top: 38px';
+                
+                wrapper.innerHTML = `
+                    <div class="mrt-station shadow-sm" data-name="${name}"></div>
+                    <span class="station-label shadow-sm border border-slate-100" style="${labelOffset}; left: 50%; transform: translateX(-50%);">
+                        ${name}
+                    </span>
+                `;
+                
+                wrapper.querySelector('.mrt-station').onclick = () => selectStation(name);
+                container.appendChild(wrapper);
+            });
+        }
+
+        function selectStation(name) {
+            if (!startStation || (startStation && endStation)) {
+                resetUI();
+                startStation = name;
+                endStation = null;
+                const el = document.querySelector(`.mrt-station[data-name="${name}"]`);
+                el.classList.add('selected-start');
+                updateStatus(`起點已選：<b class="text-yellow-400 font-black">${name}</b>，請選擇 <span class="text-red-400 underline underline-offset-4">終點站</span>`);
+            } else if (startStation === name) {
+                resetSelection();
+            } else {
+                endStation = name;
+                const el = document.querySelector(`.mrt-station[data-name="${name}"]`);
+                el.classList.add('selected-end');
+                updateStatus(`行程已選定：<b class="text-yellow-400">${startStation}</b> ➔ <b class="text-red-400">${endStation}</b>`);
+            }
+        }
+
+        function displayResult() {
+            if (!startStation || !endStation) {
+                updateStatus('⚠️ <span class="text-red-300">請務必先於地圖點選起訖站點</span>');
+                return;
+            }
+
+            const startIndex = STATIONS.indexOf(startStation);
+            const endIndex = STATIONS.indexOf(endStation);
+            const total = STATIONS.length;
+            const cw = (endIndex - startIndex + total) % total;
+            const ccw = total - cw;
+            
+            let stops, dir;
+            if (cw <= ccw) {
+                stops = cw;
+                dir = "順時針運行 (順行)";
+            } else {
+                stops = ccw;
+                dir = "逆時針運行 (逆行)";
+            }
+
+            const fare = stops * FARE_PER_STOP;
+            const time = stops * TIME_PER_STOP_MINUTES;
+
+            const resPanel = document.getElementById('result-message');
+            resPanel.className = "flex-grow w-full space-y-6 pt-4";
+            resPanel.innerHTML = `
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-slate-50 p-4 rounded-3xl border border-slate-100">
+                        <p class="text-xs font-black text-slate-400 uppercase tracking-widest mb-1">搭乘站數</p>
+                        <p class="text-3xl font-black text-slate-800">${stops} <span class="text-sm font-bold">站</span></p>
+                    </div>
+                    <div class="bg-yellow-50 p-4 rounded-3xl border border-yellow-100">
+                        <p class="text-xs font-black text-yellow-600 uppercase tracking-widest mb-1">估計票價</p>
+                        <p class="text-3xl font-black text-slate-800">$${fare}</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 p-6 rounded-[2rem] text-white relative overflow-hidden text-left">
+                    <div class="relative z-10">
+                        <p class="text-xs font-bold text-slate-400 uppercase mb-2">建議路線規劃</p>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-emerald-500 text-white px-3 py-1 rounded-full text-xs font-black">${startStation}</span>
+                            <div class="flex-grow mx-3 border-b-2 border-dashed border-slate-700"></div>
+                            <span class="bg-red-500 text-white px-3 py-1 rounded-full text-xs font-black">${endStation}</span>
+                        </div>
+                        <p class="text-sm font-medium text-slate-300">行進方向：<span class="text-yellow-400 font-bold">${dir}</span></p>
+                        <p class="text-sm font-medium text-slate-300">預計耗時：<span class="text-yellow-400 font-bold">${time} 分鐘</span></p>
+                    </div>
+                    <svg class="absolute -right-4 -bottom-4 w-24 h-24 text-white/5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
+                </div>
+
+                <div class="pt-4">
+                    <button onclick="resetSelection()" class="w-full py-4 text-slate-400 font-bold hover:text-slate-600 transition">重新規劃路徑</button>
+                </div>
+            `;
+            
+            updateStatus('✨ 行程計算完畢');
+        }
+
+        function updateStatus(msg) {
+            document.getElementById('status').innerHTML = msg;
+        }
+
+        function resetUI() {
+            document.querySelectorAll('.mrt-station').forEach(el => {
+                el.classList.remove('selected-start', 'selected-end');
+            });
+        }
+
+        function resetSelection() {
+            startStation = null;
+            endStation = null;
+            resetUI();
+            updateStatus('請於下方圓環地圖點選您的 <span class="text-yellow-400 underline decoration-2 underline-offset-4">起點站</span>');
+            document.getElementById('result-message').innerHTML = `
+                <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center">
+                    <svg class="w-10 h-10 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                </div>
+                <p class="text-slate-400 font-medium max-w-[200px]">請點選地圖上的起訖站點，我們將為您規劃行程。</p>
+            `;
+            document.getElementById('result-message').className = "flex-grow flex flex-col justify-center items-center text-center space-y-4";
+        }
+
+        window.onload = drawCircularStations;
+    </script>
+</body>
+</html>

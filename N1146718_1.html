@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>空調設備配置圖表 - 40坪專案報告</title>
+    <!-- 引入 FontAwesome 圖標庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* CSS Reset & 變數 */
+        :root {
+            --primary-blue: #0056b3;
+            --secondary-blue: #2c3e50;
+            --bg-grey: #f4f7f6;
+            --border-color: #ddd;
+            --text-dark: #333;
+            --highlight-color: #fff9c4;
+            --accent-green: #27ae60;
+        }
+        * { box-sizing: border-box; font-family: "Microsoft JhengHei", "Heiti TC", sans-serif; margin: 0; padding: 0; }
+        
+        body {
+            background-color: var(--bg-grey);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* 頂部導覽列優化 */
+        header {
+            background: var(--secondary-blue);
+            color: white;
+            padding: 0 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+
+        .header-left h3 { font-size: 1.2rem; margin-bottom: 2px; }
+        .header-left span { font-size: 0.75rem; opacity: 0.7; font-family: monospace; }
+
+        /* 廠牌連結區 - 公司首頁 */
+        .brand-links {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .brand-links a {
+            color: #bdc3c7;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            padding: 6px 12px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .brand-links a:hover {
+            color: white;
+            background: rgba(255,255,255,0.1);
+        }
+        .brand-links i {
+            font-size: 0.8rem;
+        }
+
+        /* 聯絡客服按鈕 */
+        .nav-contact-btn {
+            background: var(--accent-green);
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s, background 0.3s;
+        }
+        .nav-contact-btn:hover {
+            background: #219150;
+            transform: translateY(-2px);
+        }
+
+        /* 主內容區 */
+        .main-container {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 70px);
+        }
+
+        /* 左側：圖面檢視區 */
+        .viewport {
+            flex: 1;
+            background-color: #e0e0e0;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.3) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.3) 1px, transparent 1px);
+            background-size: 20px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .blueprint-img {
+            max-width: 95%;
+            max-height: 95%;
+            border: 4px solid white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            background: white;
+            background-image: url('https://www.pcschool.com.tw/updimg/act/Blog/content/D00108/interior-floor-plan-6.jpg'); 
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            width: 100%; 
+            height: 100%;
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .ac-marker {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: rgba(0, 86, 179, 0.9);
+            border: 2px solid white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            transition: all 0.2s;
+            z-index: 2;
+        }
+        .ac-marker:hover {
+            transform: translate(-50%, -50%) scale(1.3);
+            background: #e74c3c;
+        }
+
+        /* 右側：側邊欄 */
+        .sidebar {
+            width: 520px;
+            background: white;
+            border-left: 1px solid var(--border-color);
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-card {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary-blue);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+        
+        th, td {
+            padding: 12px 8px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th { background: #f8f9fa; position: sticky; top: 0; }
+
+        tr:hover { background-color: #f9f9f9; }
+        .highlight-row { background-color: var(--highlight-color) !important; border-left: 4px solid #ffb300; }
+
+        select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 5px;
+        }
+
+        .spec-link {
+            display: inline-block;
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            background: #f1f8ff;
+            border-radius: 4px;
+            border: 1px solid #cce5ff;
+            transition: all 0.2s;
+        }
+        .spec-link:hover {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .price-col { text-align: right; font-family: monospace; font-weight: bold; width: 90px; }
+
+        .total-section {
+            margin-top: auto;
+            padding: 20px;
+            background: var(--secondary-blue);
+            color: white;
+            border-radius: 8px;
+            text-align: right;
+        }
+        .total-amount { font-size: 1.8rem; font-weight: bold; color: #4fc3f7; }
+
+        /* --- 彈出視窗 (Modal) 樣式 --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: none; 
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-content {
+            background: white;
+            width: 450px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            animation: modalFadeIn 0.3s ease-out;
+        }
+
+        @keyframes modalFadeIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            background: var(--primary-blue);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            opacity: 0.8;
+        }
+        .close-modal:hover { opacity: 1; }
+
+        .modal-body { padding: 25px; }
+
+        .chat-form input, .chat-form textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: #fdfdfd;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: var(--accent-green);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <h3>B棟 5F 空調配置計畫表</h3>
+            <span>Project ID: HVAC-40P-2R1L</span>
+        </div>
+
+        <div class="brand-links">
+            <a href="https://www.daikin.com.tw/" target="_blank"><i class="fa-solid fa-house"></i> 大金官網</a>
+            <a href="https://www.hitachi-homeappliances.com.tw/" target="_blank"><i class="fa-solid fa-house"></i> 日立官網</a>
+            <a href="https://www.panasonic.com/tw/" target="_blank"><i class="fa-solid fa-house"></i> 國際牌官網</a>
+        </div>
+
+        <button class="nav-contact-btn" onclick="openModal()">
+            <i class="fa-regular fa-comment-dots"></i> 聯絡客服 / 回饋
+        </button>
+    </header>
+
+    <div class="main-container">
+        <!-- 左側：圖面 -->
+        <div class="viewport">
+            <div class="blueprint-img">
+                <div class="ac-marker" style="top: 55%; left: 45%;" title="AC-01 客廳" data-target="row-ac01">1</div>
+                <div class="ac-marker" style="top: 55%; left: 75%;" title="AC-02 主臥" data-target="row-ac02">2</div>
+                <div class="ac-marker" style="top: 70%; left: 75%;" title="AC-03 次臥" data-target="row-ac03">3</div>
+            </div>
+        </div>
+
+        <!-- 右側：清單 -->
+        <div class="sidebar">
+            <div class="stat-card">
+                <h4>規格與預算統計</h4>
+                <p><strong>空間格局：</strong> 40坪 / 2房 1廳</p>
+                <p><strong>總冷房需求：</strong> 約 14,500 kcal/h</p>
+            </div>
+
+            <h4>設備選型清單 (B.O.M)</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 40px;">No.</th>
+                        <th style="width: 60px;">位置</th>
+                        <th>建議廠牌選擇</th>
+                        <th class="price-col">單價</th>
+                    </tr>
+                </thead>
+                <tbody id="equipment-list">
+                    <!-- 客廳 -->
+                    <tr id="row-ac01">
+                        <td>01</td><td>客廳</td>
+                        <td>
+                            <select onchange="updateTotal()" data-id="ac01">
+                                <option value="58000" data-link="https://www.google.com/search?q=DAIKIN+吊隱式+7.2kW+規格">大金 吊隱式 7.2kW</option>
+                                <option value="56000" data-link="https://www.google.com/search?q=HITACHI+吊隱式+7.2kW+規格">日立 吊隱式 7.2kW</option>
+                                <option value="54000" data-link="https://www.google.com/search?q=Panasonic+吊隱式+7.2kW+規格">國際牌 吊隱式 7.2kW</option>
+                            </select>
+                            <a href="#" target="_blank" id="link-ac01" class="spec-link"><i class="fa-solid fa-magnifying-glass"></i> 規格查詢</a>
+                        </td>
+                        <td class="price-col" id="price-ac01">$58,000</td>
+                    </tr>
+                    <!-- 主臥 -->
+                    <tr id="row-ac02">
+                        <td>02</td><td>主臥</td>
+                        <td>
+                            <select onchange="updateTotal()" data-id="ac02">
+                                <option value="36000" data-link="https://www.google.com/search?q=DAIKIN+壁掛式+4.1kW+規格">大金 壁掛式 4.1kW</option>
+                                <option value="34000" data-link="https://www.google.com/search?q=HITACHI+壁掛式+4.1kW+規格">日立 壁掛式 4.1kW</option>
+                                <option value="32500" data-link="https://www.google.com/search?q=Panasonic+壁掛式+4.1kW+規格">國際牌 壁掛式 4.1kW</option>
+                            </select>
+                            <a href="#" target="_blank" id="link-ac02" class="spec-link"><i class="fa-solid fa-magnifying-glass"></i> 規格查詢</a>
+                        </td>
+                        <td class="price-col" id="price-ac02">$36,000</td>
+                    </tr>
+                    <!-- 次臥 -->
+                    <tr id="row-ac03">
+                        <td>03</td><td>次臥</td>
+                        <td>
+                            <select onchange="updateTotal()" data-id="ac03">
+                                <option value="28000" data-link="https://www.google.com/search?q=DAIKIN+壁掛式+2.8kW+規格">大金 壁掛式 2.8kW</option>
+                                <option value="26000" data-link="https://www.google.com/search?q=HITACHI+壁掛式+2.8kW+規格">日立 壁掛式 2.8kW</option>
+                                <option value="24500" data-link="https://www.google.com/search?q=Panasonic+壁掛式+2.8kW+規格">國際牌 壁掛式 2.8kW</option>
+                            </select>
+                            <a href="#" target="_blank" id="link-ac03" class="spec-link"><i class="fa-solid fa-magnifying-glass"></i> 規格查詢</a>
+                        </td>
+                        <td class="price-col" id="price-ac03">$28,000</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="total-section">
+                <div style="font-size: 0.9rem; opacity: 0.8;">預估總工程金額</div>
+                <div class="total-amount" id="grand-total">NT$ 0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 聯絡客服彈出視窗 -->
+    <div class="modal-overlay" id="contactModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span><i class="fa-regular fa-paper-plane"></i> 聯絡客服 / 意見回饋</span>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form class="chat-form" onsubmit="submitFeedback(event)">
+                    <input type="text" placeholder="您的稱呼" required>
+                    <input type="email" placeholder="電子信箱 (Email)" required>
+                    <textarea placeholder="請輸入您的需求或回饋內容..." rows="4" required></textarea>
+                    <button type="submit" class="submit-btn">立即送出訊息</button>
+                    <p style="font-size: 0.75rem; color: #888; margin-top: 15px; text-align: center;">
+                        我們將於 24 小時內由專員回覆至您的信箱。
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            updateTotal();
+            initInteraction();
+        });
+
+        function openModal() {
+            document.getElementById('contactModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('contactModal').style.display = 'none';
+        }
+
+        // 點擊背景也可關閉
+        window.onclick = function(event) {
+            const modal = document.getElementById('contactModal');
+            if (event.target == modal) closeModal();
+        }
+
+        function updateTotal() {
+            const selects = document.querySelectorAll('select');
+            let total = 0;
+            selects.forEach(select => {
+                const price = parseInt(select.value);
+                const id = select.getAttribute('data-id');
+                const priceDisplay = document.getElementById(`price-${id}`);
+                if (priceDisplay) priceDisplay.textContent = '$' + price.toLocaleString();
+                
+                const selectedOption = select.options[select.selectedIndex];
+                const linkBtn = document.getElementById(`link-${id}`);
+                if (linkBtn) {
+                    const searchLink = selectedOption.getAttribute('data-link');
+                    linkBtn.href = searchLink || '#';
+                }
+                
+                total += price;
+            });
+            document.getElementById('grand-total').textContent = 'NT$ ' + total.toLocaleString();
+        }
+
+        function initInteraction() {
+            const markers = document.querySelectorAll('.ac-marker');
+            markers.forEach(marker => {
+                marker.addEventListener('mouseenter', () => {
+                    const row = document.getElementById(marker.getAttribute('data-target'));
+                    if (row) row.classList.add('highlight-row');
+                });
+                marker.addEventListener('mouseleave', () => {
+                    const row = document.getElementById(marker.getAttribute('data-target'));
+                    if (row) row.classList.remove('highlight-row');
+                });
+            });
+        }
+
+        function submitFeedback(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('.submit-btn');
+            btn.textContent = '傳送中...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                const messageBox = document.createElement('div');
+                messageBox.style = "position:fixed; top:20px; left:50%; transform:translateX(-50%); background:#27ae60; color:white; padding:15px 30px; border-radius:50px; z-index:2000; box-shadow:0 4px 15px rgba(0,0,0,0.2)";
+                messageBox.textContent = "訊息已送出！我們會盡快聯繫您。";
+                document.body.appendChild(messageBox);
+                
+                setTimeout(() => messageBox.remove(), 3000);
+                closeModal();
+                e.target.reset();
+                btn.textContent = '立即送出訊息';
+                btn.disabled = false;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

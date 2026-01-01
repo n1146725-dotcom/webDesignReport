@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N1146725_1 | 核心基本面研究系統</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap"
+      rel="stylesheet">
+
+    <style>
+      :root {
+        --primary: #0f172a;
+        --accent: #3b82f6;
+        --bg: #f8fafc;
+        --white: #ffffff;
+        --highlight: #fef08a;
+        --trend-btn: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+        --table-border: #e2e8f0;
+        --table-header-bg: #f1f5f9;
+      }
+
+      body {
+        font-family: 'Inter', 'Noto Sans TC', sans-serif;
+        background: var(--bg);
+        color: #1e293b;
+        margin: 0;
+        scroll-behavior: smooth;
+      }
+
+      nav {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(12px);
+        padding: 12px 20px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 20px;
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+      }
+
+      nav a {
+        text-decoration: none;
+        color: #1e293b;
+        font-weight: 600;
+        padding: 8px 12px;
+        border-radius: 8px;
+        transition: 0.3s;
+        font-size: 0.95rem;
+      }
+
+      nav a:hover {
+        background: #eff6ff;
+        color: var(--accent);
+      }
+
+      .btn-trend {
+        background: var(--trend-btn);
+        color: white !important;
+        padding: 10px 20px !important;
+        border-radius: 50px !important;
+        box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+        animation: pulse 2s infinite;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+
+        50% {
+          transform: scale(1.05);
+        }
+
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      header {
+        padding: 80px 20px;
+        text-align: center;
+        color: white;
+        transition: background 0.6s ease;
+        background: var(--primary);
+      }
+
+      header h1 {
+        font-size: 2.5rem;
+        margin: 0;
+      }
+
+      main {
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 30px;
+        max-width: 1250px;
+        margin: -50px auto 50px;
+        padding: 0 20px;
+      }
+
+      @media (max-width: 1000px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .card {
+        background: var(--white);
+        border-radius: 20px;
+        padding: 35px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+        margin-bottom: 30px;
+        border: 1px solid rgba(226, 232, 240, 0.5);
+      }
+
+      /* 標的選擇器區塊強化 */
+      .selector-card {
+        background: linear-gradient(to right, #ffffff, #eff6ff);
+        border: 2px solid var(--accent);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .selector-card h2 {
+        border-left: 8px solid #1e293b;
+        margin-top: 0;
+      }
+
+      #stockSelect {
+        width: 100%;
+        padding: 15px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        color: var(--primary);
+        background-color: white;
+        cursor: pointer;
+        transition: 0.3s;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      }
+
+      #stockSelect:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+      }
+
+      h2 {
+        font-size: 1.6rem;
+        border-left: 8px solid var(--accent);
+        padding-left: 18px;
+        margin-bottom: 25px;
+        color: var(--primary);
+      }
+
+      .overview-text {
+        line-height: 1.8;
+        text-align: justify;
+        color: #334155;
+        column-count: 2;
+        column-gap: 40px;
+        column-rule: 1px solid #f1f5f9;
+      }
+
+      .overview-text::first-letter {
+        float: left;
+        font-size: 4rem;
+        line-height: 1;
+        font-weight: 700;
+        padding-right: 12px;
+        color: var(--accent);
+        font-family: 'Playfair Display', serif;
+      }
+
+      /* 核心資料表格修正與美化 */
+      .profile-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 1px solid var(--table-border);
+        border-radius: 12px;
+        overflow: hidden;
+        table-layout: fixed;
+        /* 確保寬度固定不跑版 */
+      }
+
+      .profile-table th,
+      .profile-table td {
+        border: 1px solid var(--table-border);
+        padding: 14px 16px;
+        font-size: 0.95rem;
+        line-height: 1.5;
+      }
+
+      .profile-table th {
+        background: var(--table-header-bg);
+        color: #475569;
+        font-weight: 700;
+        text-align: left;
+        width: 100px;
+      }
+
+      .profile-table td {
+        background: #ffffff;
+        color: #1e293b;
+      }
+
+      .side-label {
+        background: var(--primary) !important;
+        color: white !important;
+        writing-mode: vertical-lr;
+        text-align: center;
+        font-weight: 700;
+        letter-spacing: 6px;
+        width: 40px !important;
+        text-transform: uppercase;
+      }
+
+      /* 研究報告與其他樣式 */
+      .report-container {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .report-item {
+        display: flex;
+        align-items: center;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 15px;
+        text-decoration: none;
+        color: #1e293b;
+        transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .report-item:hover {
+        background: #ffffff;
+        border-color: var(--accent);
+        transform: translateX(10px);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+      }
+
+      .report-icon {
+        font-size: 1.5rem;
+        margin-right: 15px;
+        background: #ffffff;
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      }
+
+      .report-info b {
+        display: block;
+        font-size: 0.95rem;
+        margin-bottom: 4px;
+        color: var(--primary);
+      }
+
+      .report-info span {
+        font-size: 0.85rem;
+        color: #64748b;
+      }
+
+      .qa-content {
+        line-height: 1.8;
+        text-align: justify;
+        color: #475569;
+        padding: 20px;
+        background: #fafafa;
+        border-radius: 0 0 12px 12px;
+        border-top: 1px dashed #e2e8f0;
+      }
+
+      .nested-list {
+        list-style: none;
+        padding: 0;
+      }
+
+      .nested-list>li {
+        margin-bottom: 15px;
+        font-weight: 700;
+        color: var(--primary);
+        border-left: 4px solid #e2e8f0;
+        padding: 10px 15px;
+        transition: 0.3s;
+        border-radius: 0 12px 12px 0;
+      }
+
+      .nested-list>li:hover {
+        background: #f1f5f9;
+        border-left-color: var(--accent);
+        transform: translateX(10px);
+      }
+
+      .feedback-form input,
+      .feedback-form select,
+      .feedback-form textarea {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 20px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        box-sizing: border-box;
+      }
+
+      .btn-submit {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        width: 100%;
+        transition: 0.3s;
+      }
+
+      .btn-submit:hover {
+        background: var(--accent);
+      }
+
+      footer {
+        text-align: center;
+        padding: 60px;
+        color: #94a3b8;
+        font-size: 0.9rem;
+      }
+
+      details {
+        border: 1px solid #f1f5f9;
+        border-radius: 12px;
+        margin-bottom: 15px;
+        overflow: hidden;
+        background: white;
+      }
+
+      summary {
+        padding: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.3s;
+        list-style: none;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      summary::after {
+        content: '＋';
+        color: var(--accent);
+      }
+
+      details[open] summary::after {
+        content: '－';
+      }
+    </style>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        let companies = {};
+        const select = document.getElementById("stockSelect");
+        const trendBtn = document.querySelector(".btn-trend"); // 獲取趨勢分析按鈕
+
+        fetch('stkdata/companies.json')
+          .then(res => res.json())
+          .then(data => {
+            companies = data;
+            select.innerHTML = "";
+            for (const code in companies) {
+              const opt = document.createElement("option");
+              opt.value = code;
+              opt.textContent = `${code} ${companies[code].name}`;
+              select.appendChild(opt);
+            }
+            // 初始化頁面，帶入第一個股票代號
+            const initialCode = Object.keys(companies)[0];
+            updatePage(initialCode);
+          })
+          .catch(err => console.error("資料載入失敗:", err));
+
+        function updatePage(code) {
+          const c = companies[code];
+          if (!c) return;
+
+          // 1. 重要修正：更新導向頁面 2 的連結與參數
+          if (trendBtn) {
+            trendBtn.href = `N1146725_2.html?code=${code}`;
+          }
+
+          // 2. 更新頁面視覺與文字內容
+          document.getElementById("headerTitle").textContent = c.name;
+          document.getElementById("headerSummary").textContent = c.summary;
+          document.getElementById("mainHeader").style.background = `linear-gradient(135deg, ${c.primaryColor} 0%, #0f172a 100%)`;
+
+          document.getElementById("profileTable").innerHTML = `
+            <tr>
+                <td rowspan="4" class="side-label">基本資料</td>
+                <th>英文名稱</th><td>${c.profile.basic.en}</td>
+                <th>成立日期</th><td>${c.profile.basic.founded}</td>
+            </tr>
+            <tr>
+                <th>產業類別</th><td>${c.profile.basic.industry}</td>
+                <th>市場代碼</th><td>${c.profile.basic.market}</td>
+            </tr>
+            <tr>
+                <th>董事長</th><td>${c.profile.mgmt.chairman}</td>
+                <th>發言人</th><td>${c.profile.mgmt.spokesman}</td>
+            </tr>
+            <tr>
+                <th>實收資本</th><td>${c.profile.mgmt.capital}</td>
+                <th>官方網站</th><td><a href="${c.profile.contact.web}" target="_blank">點擊前往</a></td>
+            </tr>
+        `;
+
+          document.getElementById("overviewContent").innerHTML = c.overview;
+          document.getElementById("faqContent").innerHTML = c.faq.map(f => `
+            <details>
+                <summary>${f.q}</summary>
+                <div class="qa-content">${f.a}</div>
+            </details>
+        `).join('');
+
+          document.getElementById("dividendContent").innerHTML = c.dividends.map(d => `
+            <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #f1f5f9;">
+                <span>${d.year} 年度</span><b>${d.val} 元</b>
+            </div>`).join('');
+
+          document.getElementById("historyContent").innerHTML = c.history.map(h => `
+            <li>${h.title}<ul>${h.details.map(d => `<li>• ${d}</li>`).join('')}</ul></li>
+        `).join('');
+
+          document.getElementById("reportLinks").innerHTML = `
+            <div class="report-container">
+                ${c.reports.map(r => `
+                    <a href="${r.link}" class="report-item">
+                        <div class="report-icon">📄</div>
+                        <div class="report-info">
+                            <b>${r.title}</b>
+                            <span>日期：${r.date} • ${r.type}</span>
+                        </div>
+                    </a>
+                `).join('')}
+            </div>
+        `;
+        }
+
+        // 當下拉選單改變時觸發更新
+        select.addEventListener("change", (e) => updatePage(e.target.value));
+      });
+    </script>
+  </head>
+
+  <body>
+    <nav>
+      <div class="nav-links">
+        <a href="index.html">🏠 回到首頁</a>
+        <a href="N1146725_2.html" class="btn-trend">📈 股價趨勢分析</a>
+        <a href="#basic">🏢 企業 Profile</a>
+        <a href="#overview">📊 業務解析</a>
+        <a href="#feedback">✍️ 意見反映</a>
+      </div>
+    </nav>
+
+    <header id="mainHeader">
+      <h1 id="headerTitle">N1146725 研究系統</h1>
+      <p id="headerSummary">載入中...</p>
+    </header>
+
+    <main>
+      <div>
+        <section class="card selector-card">
+          <h2>🔍 標的選擇器</h2>
+          <select id="stockSelect"></select>
+        </section>
+
+        <section class="card" id="basic">
+          <h2>🏢 公司核心資料 Profile</h2>
+          <table class="profile-table" id="profileTable"></table>
+        </section>
+
+        <section class="card" id="overview">
+          <h2>📊 業務與競爭優勢深度分析</h2>
+          <div id="overviewContent" class="overview-text"></div>
+        </section>
+
+        <section class="card" id="faq">
+          <h2>💬 投資人核心問答 (IR Q&A)</h2>
+          <div id="faqContent"></div>
+        </section>
+
+        <section class="card" id="feedback">
+          <h2>✍️ 投資研究意見反映</h2>
+          <form action="http://httpbin.org/get" method="GET" class="feedback-form">
+            <label for="userName">您的姓名</label>
+            <input type="text" id="userName" name="user_name" placeholder="請輸入姓名" required>
+            <label for="userEmail">電子信箱</label>
+            <input type="email" id="userEmail" name="user_email" placeholder="example@mail.com" required>
+            <label for="researchType">研究偏好</label>
+            <select id="researchType" name="research_type">
+              <option value="fundamental">基本面分析</option>
+              <option value="technical">技術面分析</option>
+              <option value="macro">總體經濟</option>
+            </select>
+            <label for="satisfaction">內容滿意度 (1-10)</label>
+            <input type="number" id="satisfaction" name="satisfaction_level" min="1" max="10" value="8">
+            <label for="comments">進一步建議</label>
+            <textarea id="comments" name="user_comments" rows="4" placeholder="請給予我們建議..."></textarea>
+            <button type="submit" class="btn-submit">提交回饋資料</button>
+          </form>
+        </section>
+      </div>
+
+      <aside>
+        <div class="card">
+          <h3>💰 歷年除權息狀況</h3>
+          <div id="dividendContent"></div>
+        </div>
+        <div class="card">
+          <h3>🚀 企業重要里程碑</h3>
+          <ul id="historyContent" class="nested-list"></ul>
+        </div>
+        <div class="card">
+          <h3>📄 相關研究報告</h3>
+          <div id="reportLinks"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <p>© 2025 N1146725 核心基本面研究系統</p>
+    </footer>
+  </body>
+
+</html>

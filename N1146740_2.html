@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capoo</title>
+        <style>
+        body {
+            margin: 0;
+            font-family: "Noto Sans TC", sans-serif;
+            background:
+                radial-gradient(circle at 20px 20px, #ffffff 6px, transparent 6px),
+                radial-gradient(circle at 60px 60px, #ffffff 6px, transparent 6px),
+                #cfe9ff;
+            background-size: 80px 80px;
+            overflow-x: hidden;
+        }
+
+        /* 背景漂浮小星星 */
+        .star, .bubble {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.8;
+        }
+        .star { width: 4px; height: 4px; background: #fff; animation: floatStars linear infinite; }
+        @keyframes floatStars {
+            0% { transform: translateY(0) translateX(0); opacity:0.3; }
+            50% { transform: translateY(-20px) translateX(10px); opacity:1; }
+            100% { transform: translateY(0) translateX(-10px); opacity:0.3; }
+        }
+        .bubble { background: rgba(255,255,255,0.5); animation: rise 6s linear infinite; }
+        @keyframes rise {
+            0% { transform: translateY(100vh); opacity:0; }
+            50% { opacity:0.8; }
+            100% { transform: translateY(-10vh); opacity:0; }
+        }
+
+        /* 5x5 九宮格 */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            padding: 50px;
+        }
+
+        /* 外層正方形 */
+        .photo {
+            width: 100%;
+            padding-top: 100%;
+            position: relative;
+            perspective: 1000px;
+            cursor: pointer;
+            transition: transform 0.25s ease;
+        }
+        .photo:hover { transform: translateY(-10px) scale(1.03) rotateZ(1deg); }
+
+        /* 卡片 */
+        .card {
+            position: absolute; top:0; left:0;
+            width: 100%; height: 100%;
+            border-radius: 20px;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(.34,1.56,.64,1);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+            overflow: hidden;
+        }
+        .photo.active .card {
+            transform: rotateY(180deg) scale(1.05) rotateZ(-2deg);
+            animation: pop 0.3s ease forwards, glow 0.6s ease forwards;
+        }
+        @keyframes pop {
+            0% { transform: rotateY(180deg) scale(0.95) rotateZ(-2deg); }
+            50% { transform: rotateY(180deg) scale(1.1) rotateZ(2deg); }
+            100% { transform: rotateY(180deg) scale(1.05) rotateZ(0deg); }
+        }
+        @keyframes glow {
+            0% { box-shadow: 0 12px 28px rgba(0,0,0,0.18); }
+            50% { box-shadow: 0 0 25px 10px rgba(51,153,255,0.5); }
+            100% { box-shadow: 0 12px 28px rgba(0,0,0,0.18); }
+        }
+
+        /* 正反面共用 */
+        .front, .back {
+            position: absolute; inset: 0;
+            border-radius: 20px;
+            backface-visibility: hidden;
+        }
+        /* 正面圖片完整顯示 */
+        .front img {
+            width: 100%; height: 100%;
+            object-fit: contain;
+            background: #cfe9ff;
+        }
+        /* 背面只留藍色 */
+        .back { background: #3399ff; transform: rotateY(180deg); }
+
+        /* 手機版 */
+        @media (max-width: 900px) { .gallery { grid-template-columns: repeat(2,1fr); gap:15px; padding:30px; } }
+        @media (max-width: 500px) { .gallery { grid-template-columns: 1fr; gap:15px; padding:20px; } }
+
+        /* 大圖預覽 */
+        #lightbox {
+            position: fixed;
+            top:0; left:0;
+            width:100%; height:100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+        #lightbox img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            animation: zoomIn 0.3s ease forwards;
+        }
+        @keyframes zoomIn {
+            0% { transform: scale(0.7); opacity:0; }
+            100% { transform: scale(1); opacity:1; }
+        }
+        </style>
+    </head>
+    <body>
+
+        <script>
+        // 背景星星
+        for(let s=0; s<30; s++){
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random()*100 + 'vw';
+            star.style.top = Math.random()*100 + 'vh';
+            star.style.width = (Math.random()*4+2)+'px';
+            star.style.height = star.style.width;
+            star.style.animationDuration = (Math.random()*5+5)+'s';
+            document.body.appendChild(star);
+        }
+        // 背景氣泡
+        for(let b=0; b<20; b++){
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.style.left = Math.random()*100 + 'vw';
+            bubble.style.width = (Math.random()*10+5)+'px';
+            bubble.style.height = bubble.style.width;
+            bubble.style.animationDuration = (Math.random()*5+5)+'s';
+            bubble.style.animationDelay = (Math.random()*5)+'s';
+            document.body.appendChild(bubble);
+        }
+        </script>
+
+        <!-- 大圖預覽容器 -->
+        <div id="lightbox" onclick="this.style.display='none'">
+            <img src="" alt="大圖">
+        </div>
+
+        <section class="gallery">
+            <script>
+                const totalImages = 25; // Capoo 圖片數量
+                for (let i=1; i<=25; i++) {
+                    document.write(`
+                    <div class="photo">
+                        <div class="card">
+                            <div class="front">
+                                <img src="img/capoo-${(i-1)%totalImages+1}.jpg" alt="Capoo${i}">
+                            </div>
+                            <div class="back"></div>
+                        </div>
+                    </div>
+                    `);
+                }
+            </script>
+        </section>
+
+        <script>
+        const photos = document.querySelectorAll(".photo");
+        const lightbox = document.getElementById('lightbox');
+        const lbImg = lightbox.querySelector('img');
+
+        photos.forEach(photo => {
+            photo.addEventListener("click", (e) => {
+                // 翻卡動畫
+                photos.forEach(p => { if(p!==photo) p.classList.remove("active"); });
+                photo.classList.toggle("active");
+
+                // 放大圖片
+                const img = photo.querySelector('.front img');
+                lbImg.src = img.src;
+                lightbox.style.display = 'flex';
+            });
+        });
+        </script>
+
+    </body>
+</html>

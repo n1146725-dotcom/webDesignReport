@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verdure Daily - 植感日常</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Ma+Shan+Zheng&family=Noto+Sans+TC:wght@300;400;700&family=Noto+Serif+TC:wght@400;700&family=Shippori+Mincho:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 全域設定 --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { 
+            background-color: #f4f7f6; /* 改成更有機的灰綠色調背景 */
+            color: #444; 
+            line-height: 2;
+        }
+
+        /* --- 頂部 Hero --- */
+        header { 
+            /* 背景改成森林系的漸層 */
+            background: linear-gradient(135deg, #2D5A27, #8BA989); 
+            color: white; 
+            padding: 150px 20px; 
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        header h1 { 
+            font-family: 'Cinzel', serif; 
+            font-size: 4em; 
+            margin-bottom: 20px; 
+            letter-spacing: 5px; 
+            text-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        header p { 
+            font-family: 'Noto Sans TC', sans-serif;
+            font-size: 1.2em; 
+            letter-spacing: 2px; 
+            font-weight: 300; 
+            background: rgba(255,255,255,0.2);
+            display: inline-block;
+            padding: 10px 30px;
+            backdrop-filter: blur(5px);
+            border-radius: 50px;
+        }
+
+        /* --- 版面配置 --- */
+        .container {
+            display: flex;
+            align-items: flex-start;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 30px 100px 30px;
+            gap: 60px;
+        }
+
+        /* --- 左側固定導覽列 (Sticky) --- */
+        .sidebar {
+            width: 260px;
+            position: -webkit-sticky;
+            position: sticky;
+            top: 50px;
+            background: white;
+            padding: 40px 30px;
+            border-radius: 4px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+            border-left: 5px solid #2D5A27; /* 配合主題色 */
+            z-index: 10;
+        }
+        
+        .sidebar h3 { 
+            font-family: 'Noto Serif TC', serif;
+            margin-bottom: 30px; 
+            color: #1a1a1a; 
+            font-size: 1.4em; 
+            letter-spacing: 1px;
+            text-align: center;
+        }
+        .sidebar ul { list-style: none; }
+        .sidebar li { margin-bottom: 20px; text-align: center; }
+        
+        .sidebar a {
+            text-decoration: none;
+            color: #888;
+            font-family: 'Noto Sans TC', sans-serif;
+            font-size: 1.05em;
+            transition: all 0.3s ease;
+            display: block;
+            padding: 5px 0;
+            position: relative;
+        }
+        .sidebar a::after {
+            content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 0; height: 1px; background: #2D5A27; transition: 0.3s;
+        }
+        .sidebar a:hover { color: #2D5A27; font-weight: 500; }
+        .sidebar a:hover::after { width: 50%; }
+
+        /* --- 右側內容區 --- */
+        .content { flex: 1; min-width: 0; }
+        
+        .section {
+            background: white;
+            margin-bottom: 80px;
+            padding: 60px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.03);
+            border-bottom: 1px solid #eee;
+        }
+
+        /* 圖片區塊：圖片來源已設定好 */
+        .content-img {
+            width: 100%;
+            height: 400px;
+            margin: 40px 0;
+            border-radius: 4px;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* --- Grid 樣式 (取代 inline styles) --- */
+        .tech-gallery {
+            display: flex;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        .tech-box {
+            width: 48%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        /* --- QA 樣式 --- */
+        .qa-item { margin-bottom: 30px; }
+        .qa-question {
+            font-family: 'Noto Sans TC';
+            color: #2D5A27;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+        .qa-answer {
+            font-family: 'Noto Serif TC';
+            color: #666;
+        }
+
+        /* === 章節樣式 === */
+        #origin h2 {
+            font-family: 'Shippori Mincho', serif; font-size: 2.5em; color: #3e4e3b;
+            border-bottom: 2px solid #3e4e3b; display: inline-block; margin-bottom: 30px;
+        }
+        #origin p { font-family: 'Noto Serif TC', serif; font-size: 1.15em; color: #555; text-align: justify; }
+        #origin p::first-letter { font-size: 3.5em; float: left; margin-right: 15px; line-height: 0.8; color: #3e4e3b; }
+
+        #tech h2 {
+            font-family: 'Noto Sans TC', sans-serif; font-size: 2.2em; color: #5B8C5A; 
+            font-weight: 900; letter-spacing: -1px; margin-bottom: 20px;
+        }
+        #tech p { font-family: 'Noto Sans TC', sans-serif; font-size: 1.05em; color: #34495e; }
+
+        #stories h2 {
+            font-family: 'Ma Shan Zheng', cursive; font-size: 3em; color: #A67B5B; /* 大地色 */
+            text-align: center; margin-bottom: 40px;
+        }
+        .story-card {
+            background: #fdfbf7; padding: 30px; border-left: 5px solid #A67B5B; margin-bottom: 30px;
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+        .story-quote { font-family: 'Noto Serif TC', serif; font-style: italic; font-size: 1.2em; color: #888; margin-bottom: 15px; display: block; }
+
+        #contact h2 {
+            font-family: 'Cinzel', serif; font-size: 2em; color: #333; text-align: center;
+            margin-bottom: 40px; border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; padding: 20px 0;
+        }
+        .form-control {
+            width: 100%; padding: 15px; border: 1px solid #ddd; background: #fafafa;
+            font-family: 'Noto Sans TC', sans-serif; font-size: 1rem; margin-bottom: 20px;
+        }
+        .submit-btn {
+            background: #2D5A27; color: white; width: 100%; padding: 18px; border: none;
+            font-family: 'Cinzel', serif; font-size: 1.2em; cursor: pointer;
+            transition: 0.3s;
+        }
+        .submit-btn:hover { background: #1e3c1a; }
+
+        footer {
+            background: #1a1a1a; color: #777; text-align: center; padding: 80px 0; margin-top: 50px; font-family: 'Noto Sans TC', sans-serif;
+        }
+
+        @media (max-width: 768px) {
+            .container { flex-direction: column; }
+            .sidebar { position: static; width: 100%; top: 0; margin-bottom: 40px;}
+            header h1 { font-size: 2.5em; }
+            .tech-box { width: 100%; margin-bottom: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Verdure Daily</h1>
+        <p>把森林的氣息，帶回你的日常</p>
+    </header>
+
+    <div class="container">
+        <aside class="sidebar">
+            <h3>CONTENTS</h3>
+            <ul>
+                <li><a href="#origin">01. 品牌初心</a></li>
+                <li><a href="#tech">02. 養植哲學</a></li>
+                <li><a href="#stories">03. 植友故事</a></li>
+                <li><a href="#qa">04. 養護問答</a></li>
+                <li><a href="#contact">05. 訂閱週報</a></li>
+            </ul>
+        </aside>
+
+        <main class="content">
+            <section id="origin" class="section">
+                <h2>The Seeds.</h2>
+                <p>故事始於一個簡單的渴望：「在繁忙的都市縫隙中，我們能不能擁有一片屬於自己的綠洲？」Verdure Daily 的創立，是為了連結人與自然的斷層。我們不只是販售植物，更是推廣一種「與綠意共生」的生活方式。</p>
+                
+                <img src="https://loremflickr.com/800/400/forest,nature?lock=101" alt="Nature" class="content-img">
+                
+                <p>我們的團隊深入亞熱帶雨林，研究適合室內生長的原生植物。每一盆被送到您手中的植栽，都經過 300 天的馴化適應。我們相信，植物不是裝飾品，而是會呼吸的室友。當你看著龜背芋的新葉緩緩展開，你會聽見時間流動的聲音。</p>
+            </section>
+
+            <section id="tech" class="section">
+                <h2>GREEN PHILOSOPHY</h2>
+                <p>這不是園藝，這是「室內生態學」。我們獨家研發的介質配方，模擬了植物原生地的土壤結構，讓根系能在水泥建築中自由呼吸。</p>
+                
+                <div class="tech-gallery">
+                    <img src="https://loremflickr.com/600/400/monstera,plant?lock=102" alt="Monstera" class="tech-box">
+                    <img src="https://loremflickr.com/600/400/succulent,pot?lock=103" alt="Succulent" class="tech-box">
+                </div>
+                
+                <p>光照智慧分析：透過我們開發的「光譜指南」，無論您住在西曬的公寓還是無窗的套房，我們都能為您匹配最適合的綠色夥伴。讓植物不只是存活，而是茁壯。</p>
+            </section>
+
+            <section id="stories" class="section">
+                <h2>Stories</h2>
+                <div class="story-card">
+                    <span class="story-quote">"自從書房放了那一盆琴葉榕，我發現我的寫作焦慮消失了。看著它長高，我也跟著被療癒。"</span>
+                    <p>— 台北, 自由撰稿人 Emily</p>
+                </div>
+                <div class="story-card">
+                    <span class="story-quote">"這裡的植物狀態真的不一樣。不是那種溫室裡嬌生慣養的花草，而是充滿野性與生命力。"</span>
+                    <p>— 台中, 咖啡店主 Mark</p>
+                </div>
+                
+                <img src="https://loremflickr.com/800/400/gardening,happy?lock=104" alt="Community" class="content-img">
+            </section>
+
+            <section id="qa" class="section">
+                <h2>Q & A</h2>
+                <div class="qa-item">
+                    <h4 class="qa-question">Q: 我是植物殺手，適合養什麼？</h4>
+                    <p class="qa-answer">別擔心，我們推薦從「虎尾蘭」或「黃金葛」開始。它們擁有驚人的生命力，並能原諒我們偶爾的遺忘。</p>
+                </div>
+                <div class="qa-item">
+                    <h4 class="qa-question">Q: 運送過程植物會受傷嗎？</h4>
+                    <p class="qa-answer">我們使用專利設計的防撞包裝，並確保土壤不會溢出。如果收到時有任何損傷，我們承諾 100% 補寄新品。</p>
+                </div>
+            </section>
+
+            <section id="contact" class="section">
+                <h2>SUBSCRIBE</h2>
+                <input type="text" class="form-control" placeholder="Your Name">
+                <input type="email" class="form-control" placeholder="Email Address">
+                <textarea rows="5" class="form-control" placeholder="Tell us about your space..."></textarea>
+                <button class="submit-btn">JOIN OUR GREEN CLUB</button>
+            </section>
+        </main>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Verdure Daily. Growing with you.</p>
+    </footer>
+
+</body>
+</html>

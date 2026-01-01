@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>World Travel ｜ N1146748謝家驊</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #003580;
+            --secondary: #006ce4;
+            --accent: #febb02;
+            --bg-light: #f5f7fa;
+            --text-dark: #1a1a1a;
+            --text-gray: #6b6b6b;
+            --glass: rgba(255, 255, 255, 0.9);
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+        body { font-family:'Noto Sans TC',sans-serif; margin:0; background:var(--bg-light); color:var(--text-dark); line-height: 1.6; }
+
+        nav {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            padding: 0.8rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .nav-brand { font-size: 1.5rem; font-weight: 900; color: var(--primary); text-decoration: none; cursor: pointer; }
+        .nav-links { display: flex; gap: 1rem; }
+        .nav-links button { 
+            background: transparent; border: none; padding: .5rem 1rem; font-weight: 700; 
+            cursor: pointer; color: #555; font-size: 1rem; border-radius: 5px; 
+        }
+        .nav-links button:hover, .nav-links button.active-nav { background: #ebf3ff; color: var(--secondary); }
+
+        .page { display: none; min-height: 100vh; padding-bottom: 5rem; }
+        .page.active { display: block; animation: fadeIn 0.6s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+        h2 { font-size: 1.8rem; margin-bottom:1.5rem; display: flex; align-items: center; gap: 10px; }
+        h2::before { content:''; display:block; width:6px; height:24px; background:var(--secondary); border-radius: 2px; }
+
+        .home-hero {
+            height: 75vh;
+            background: linear-gradient(rgba(0,53,128,0.4), rgba(0,53,128,0.3)), 
+                        url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1600&q=80') center/cover;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            color: white; text-align: center; margin-bottom: 3rem;
+        }
+        .home-hero h1 { font-size: 3.5rem; margin-bottom: 1rem; text-shadow: 0 4px 15px rgba(0,0,0,0.3); letter-spacing: 2px; }
+        .hero-search { background: var(--accent); padding: 5px; border-radius: 50px; display: flex; width: 90%; max-width: 600px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .hero-search input { flex: 1; border: none; padding: 12px 25px; outline: none; border-radius: 50px; font-size: 1rem; }
+        .hero-search button { background: var(--primary); color: white; border: none; padding: 10px 30px; border-radius: 50px; font-weight: bold; cursor: pointer; }
+
+        .services { display: flex; justify-content: center; gap: 2rem; margin-top: -60px; margin-bottom: 4rem; flex-wrap: wrap; }
+        .service-item { background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); text-align: center; width: 180px; }
+
+        .review-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+        .review-card { background: white; padding: 1.5rem; border-radius: 12px; border: 1px solid #eee; }
+        .avatar { width: 35px; height: 35px; background: #e0f2fe; color: var(--secondary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
+        .dest-header {
+            background: linear-gradient(135deg, #003580 0%, #006ce4 100%);
+            color: white; padding: 120px 1rem 60px; text-align: center; border-radius: 0 0 50px 50px;
+        }
+        .filter-tabs { display: flex; gap: 10px; justify-content: center; margin: -25px 0 30px; position: sticky; top: 90px; z-index: 10; }
+        .filter-btn { padding: 10px 25px; border-radius: 30px; border: none; background: white; cursor: pointer; font-weight: 500; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .filter-btn.active { background: var(--text-dark); color: white; }
+
+        .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:2rem; }
+        .card { background:white; border-radius:15px; overflow:hidden; border: none; box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        .card-img-wrap { position: relative; height: 200px; overflow: hidden; }
+        .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+        .rating-badge { position: absolute; bottom: 10px; right: 10px; background: var(--accent); padding: 5px 10px; border-radius: 20px; font-weight: bold; }
+
+        .planner-card { background: white; padding: 2.5rem; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.05); max-width: 850px; margin: 0 auto; }
+
+        .quiz-section { background: #f0f7ff; padding: 3rem; border-radius: 16px; margin: 4rem 0; text-align: center; }
+        .progress-bar { width: 100%; max-width: 400px; height: 8px; background: #ddd; border-radius: 4px; margin: 0 auto 1.5rem; overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.4s; }
+        .quiz-buttons button { margin: 0.5rem; padding: 0.8rem 1.8rem; border: 2px solid var(--secondary); background: white; color: var(--secondary); border-radius: 50px; cursor: pointer; font-weight: bold; }
+        .quiz-buttons button:hover { background: var(--secondary); color: white; }
+
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; }
+        .modal-content { background: white; padding: 40px; border-radius: 20px; width: 90%; max-width: 700px; position: relative; animation: dropIn 0.3s; max-height: 85vh; overflow-y: auto; }
+        @keyframes dropIn { from { opacity: 0; transform: translateY(-50px); } to { opacity: 1; transform: translateY(0); } }
+
+        .loader { border: 5px solid #f3f3f3; border-top: 5px solid var(--secondary); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto 10px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-brand" onclick="showPage('home')">🌎 World Travel</div>
+    <div class="nav-links">
+        <button id="btn-home" onclick="showPage('home')">首頁</button>
+        <button id="btn-destinations" onclick="showPage('destinations')">熱門景點</button>
+        <button id="btn-planner" onclick="showPage('planner')">智慧行程</button>
+    </div>
+</nav>
+
+<section id="home" class="page active">
+    <div class="home-hero">
+        <h1>WORLD TRAVEL</h1>
+        <p>探索世界，預約你的下一場冒險</p>
+        <div class="hero-search">
+            <input type="text" id="heroSearchInput" placeholder="想去哪裡？例如：日本、法國...">
+            <button onclick="searchFromHero()">搜尋行程</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="services">
+            <div class="service-item"><h4>🛡️ 安心保證</h4><p>嚴選優質供應商</p></div>
+            <div class="service-item"><h4>⚡ 即時確認</h4><p>下訂即刻出發</p></div>
+            <div class="service-item"><h4>💬 專業客服</h4><p>24小時全天候</p></div>
+        </div>
+
+        <h2>✨ 探索旅行靈感</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 4rem;">
+            <div style="position:relative; border-radius:12px; overflow:hidden; height:150px; cursor:pointer;" onclick="filterAndShowDestinations('nature')">
+                <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=80" style="width:100%; height:100%; object-fit:cover;">
+                <div style="position:absolute; inset:0; background:rgba(0,0,0,0.3); display:flex; align-items:center; justify-content:center; color:white;"><h3>🏔️ 山岳探險</h3></div>
+            </div>
+            <div style="position:relative; border-radius:12px; overflow:hidden; height:150px; cursor:pointer;" onclick="filterAndShowDestinations('food')">
+                <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80" style="width:100%; height:100%; object-fit:cover;">
+                <div style="position:absolute; inset:0; background:rgba(0,0,0,0.3); display:flex; align-items:center; justify-content:center; color:white;"><h3>🍜 美食巡禮</h3></div>
+            </div>
+            <div style="position:relative; border-radius:12px; overflow:hidden; height:150px; cursor:pointer;" onclick="filterAndShowDestinations('island')">
+                <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80" style="width:100%; height:100%; object-fit:cover;">
+                <div style="position:absolute; inset:0; background:rgba(0,0,0,0.3); display:flex; align-items:center; justify-content:center; color:white;"><h3>🏖️ 海島假期</h3></div>
+            </div>
+            <div style="position:relative; border-radius:12px; overflow:hidden; height:150px; cursor:pointer;" onclick="filterAndShowDestinations('history')">
+                <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80" style="width:100%; height:100%; object-fit:cover;">
+                <div style="position:absolute; inset:0; background:rgba(0,0,0,0.3); display:flex; align-items:center; justify-content:center; color:white;"><h3>🏛️ 歷史人文</h3></div>
+            </div>
+        </div>
+
+        <div class="quiz-section">
+            <h3>🎯 你的夢想假期在哪裡？</h3>
+            <div class="progress-bar"><div class="progress-fill" id="quizProgress"></div></div>
+            <p id="quizQuestion" style="font-size:1.3rem; font-weight:bold; color:var(--primary); min-height: 2rem;"></p>
+            <div class="quiz-buttons" id="quizButtons"></div>
+            <div id="quizResult"></div>
+        </div>
+
+        <div class="reviews-section">
+            <h2>💬 旅人真心話</h2>
+            <div class="review-grid" id="reviewContainer">
+                <div class="review-card">
+                    <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;"><div class="avatar">陳</div>陳同學</div>
+                    <p>「這網站的行程規劃太強了！去義大利完全照著走，省去超多時間。」</p>
+                </div>
+                <div class="review-card">
+                    <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;"><div class="avatar">林</div>林設計師</div>
+                    <p>「原本不知道要去哪裡，測驗推薦我去泰國，結果真的超好玩！」</p>
+                </div>
+            </div>
+            <div style="background:white; padding:2rem; border-radius:12px; margin-top:2rem; border:1px solid #eee; text-align:center;">
+                <h3>分享你的故事</h3>
+                <div style="display:flex; gap:10px; justify-content:center; max-width:600px; margin:15px auto 0;">
+                    <input id="reviewName" type="text" placeholder="暱稱" style="width:30%; padding:10px; border-radius:5px; border:1px solid #ddd;">
+                    <input id="reviewMsg" type="text" placeholder="旅遊心得..." style="flex:1; padding:10px; border-radius:5px; border:1px solid #ddd;">
+                    <button onclick="addReview()" style="background:var(--primary); color:white; border:none; padding:0 20px; border-radius:5px; cursor:pointer;">送出</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="destinations" class="page">
+    <div class="dest-header">
+        <h1>全球熱門目的地</h1>
+        <p>點擊「查看詳情」了解必訪亮點、美食與建議</p>
+    </div>
+    <div class="container">
+        <div class="filter-tabs">
+            <button class="filter-btn active" onclick="filterDestinations('all', this)">全部</button>
+            <button class="filter-btn" onclick="filterDestinations('asia', this)">亞洲</button>
+            <button class="filter-btn" onclick="filterDestinations('europe', this)">歐洲</button>
+            <button class="filter-btn" onclick="filterDestinations('america', this)">美洲/大洋洲</button>
+        </div>
+        <div class="grid" id="destinationGrid">
+            <div class="card" data-category="asia food"><div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&q=80"><div class="rating-badge">4.9</div></div><div style="padding:1.2rem;"><h3>日本 Japan</h3><button onclick="openDetail('日本')" style="width:100%; background:var(--secondary); color:white; border:none; padding:10px; border-radius:6px; cursor:pointer;">查看詳情</button></div></div>
+            <div class="card" data-category="asia food"><div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=800&q=80"><div class="rating-badge">4.7</div></div><div style="padding:1.2rem;"><h3>韓國 Korea</h3><button onclick="openDetail('韓國')" style="width:100%; background:var(--secondary); color:white; border:none; padding:10px; border-radius:6px; cursor:pointer;">查看詳情</button></div></div>
+            <div class="card" data-category="asia island"><div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=800&q=80"><div class="rating-badge">4.8</div></div><div style="padding:1.2rem;"><h3>泰國 Thailand</h3><button onclick="openDetail('泰國')" style="width:100%; background:var(--secondary); color:white; border:none; padding:10px; border-radius:6px; cursor:pointer;">查看詳情</button></div></div>
+            <div class="card" data-category="europe history"><div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=800&q=80"><div class="rating-badge">4.9</div></div><div style="padding:1.2rem;"><h3>法國 France</h3><button onclick="openDetail('法國')" style="width:100%; background:var(--secondary); color:white; border:none; padding:10px; border-radius:6px; cursor:pointer;">查看詳情</button></div></div>
+            <div class="card" data-category="europe history food"><div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?auto=format&fit=crop&w=800&q=80"><div class="rating-badge">4.8</div></div><div style="padding:1.2rem;"><h3>義大利 Italy</h3><button onclick="openDetail('義大利')" style="width:100%; background:var(--secondary); color:white; border:none; padding:10px; border-radius:6px; cursor:pointer;">查看詳情</button></div></div>
+            <div class="card" data-category="europe history"><div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=800&q=80"><div class="rating-badge">4.7</div></div><div style="padding:1.2rem;"><h3>英國 UK</h3><button onclick="openDetail('英國')" style="width:100%; background:var(--secondary); color:white; border:none; padding:10px; border-radius:6px; cursor:pointer;">查看詳情</button></div></div>
+            <div class="card" data-category="europe nature"><div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1467269204594-9661b134dd2b?auto=format&fit=crop&w=800&q=80"><div class="rating-badge">4.6</div></div><div style="padding:1.2rem;"><h3>德國 Germany</h3><button onclick="openDetail('德國')" style="width:100%; background:var(--secondary); color:white; border:none; padding:10px; border-radius:6px; cursor:pointer;">查看詳情</button></div></div>
+            <div class="card" data-category="europe history food"><div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1543783207-ec64e4d95325?auto=format&fit=crop&w=800&q=80"><div class="rating-badge">4.7</div></div><div style="padding:1.2rem;"><h3>西班牙 Spain</h3><button onclick="openDetail('西班牙')" style="width:100%; background:var(--secondary); color:white; border:none; padding:10px; border-radius:6px; cursor:pointer;">查看詳情</button></div></div>
+            <div class="card" data-category="america nature"><div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?auto=format&fit=crop&w=800&q=80"><div class="rating-badge">4.8</div></div><div style="padding:1.2rem;"><h3>美國 USA</h3><button onclick="openDetail('美國')" style="width:100%; background:var(--secondary); color:white; border:none; padding:10px; border-radius:6px; cursor:pointer;">查看詳情</button></div></div>
+            <div class="card" data-category="america nature"><div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1523482580672-f109ba8cb9be?auto=format&fit=crop&w=800&q=80"><div class="rating-badge">4.9</div></div><div style="padding:1.2rem;"><h3>澳洲 Australia</h3><button onclick="openDetail('澳洲')" style="width:100%; background:var(--secondary); color:white; border:none; padding:10px; border-radius:6px; cursor:pointer;">查看詳情</button></div></div>
+            <div class="card" data-category="america nature"><div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1503614472-8c93d56e92ce?auto=format&fit=crop&w=800&q=80"><div class="rating-badge">5.0</div></div><div style="padding:1.2rem;"><h3>加拿大 Canada</h3><button onclick="openDetail('加拿大')" style="width:100%; background:var(--secondary); color:white; border:none; padding:10px; border-radius:6px; cursor:pointer;">查看詳情</button></div></div>
+            <div class="card" data-category="europe history"><div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1527838832700-5059252407fa?auto=format&fit=crop&w=800&q=80"><div class="rating-badge">4.8</div></div><div style="padding:1.2rem;"><h3>土耳其 Turkey</h3><button onclick="openDetail('土耳其')" style="width:100%; background:var(--secondary); color:white; border:none; padding:10px; border-radius:6px; cursor:pointer;">查看詳情</button></div></div>
+        </div>
+    </div>
+</section>
+
+<section id="planner" class="page">
+    <div class="planner-header">
+        <br><br><h1>🤖 AI 智慧行程規劃</h1>
+        <p>為您生成專屬 7 天黃金旅遊計畫</p>
+    </div>
+    <div class="container">
+        <div class="planner-card">
+            <div style="display:flex; gap:10px; margin-bottom:1.5rem;">
+                <input id="countryInput" placeholder="輸入國家名稱..." style="flex:1; padding:15px; border:1px solid #ddd; border-radius:10px; font-size:1.1rem;">
+                <button onclick="planTrip()" style="padding:10px 30px; background:var(--primary); color:white; border:none; border-radius:10px; font-weight:bold; cursor:pointer;">生成行程</button>
+            </div>
+            <div id="loadingState" style="text-align:center; display:none;"><div class="loader"></div><p>✨ AI 正在為您量身打造行程...</p></div>
+            <div id="planResult"></div>
+        </div>
+    </div>
+</section>
+
+<div id="modal" class="modal" onclick="closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <button onclick="closeModal()" style="position:absolute; right:15px; top:10px; border:none; background:none; font-size:1.5rem; cursor:pointer;">×</button>
+        <h2 id="detailTitle" style="color:var(--primary); margin-bottom:20px;"></h2>
+        <div id="detailText" style="line-height:1.8; color:#444;"></div>
+    </div>
+</div>
+
+<footer style="background:#1a1a1a; color:#888; text-align:center; padding:3rem 0; margin-top:5rem;">
+    <p>© 2025 World Travel | N1146748謝家驊</p>
+</footer>
+
+<script>
+const detailData = {
+    '日本': { title: '🇯🇵 日本：傳統與現代的完美交織', text: `【必訪亮點】東京鐵塔、京都清水寺、富士山、大阪環球影城。\n【特色美食】壽司、拉麵、懷石料理、和菓子。\n【旅行建議】春季(3-4月)賞櫻與秋季(11月)賞楓是最佳時機。建議購買 JR Pass 方便跨城市移動。` },
+    '韓國': { title: '🇰🇷 韓國：時尚與歷史的共鳴', text: `【必訪亮點】景福宮、首爾塔、明洞商圈、釜山海雲台。\n【特色美食】韓式燒肉、石鍋拌飯、辣炒年糕、人蔘雞湯。\n【旅行建議】首爾的地鐵系統非常發達。購物建議在東大門或弘大，體驗當地的年輕文化。` },
+    '泰國': { title: '🇹🇭 泰國：熱帶天堂與佛寺之國', text: `【必訪亮點】曼谷大皇宮、鄭王廟、普吉島沙灘、清邁古城。\n【特色美食】泰式酸辣湯(Tom Yum)、綠咖哩、泰式炒麵、芒果糯米飯。\n【旅行建議】進入廟宇需穿著正式。曼谷塞車嚴重，建議多利用空鐵(BTS)或水上巴士。` },
+    '法國': { title: '🇫🇷 法國：極致藝術與美食饗宴', text: `【必訪亮點】艾菲爾鐵塔、羅浮宮、凡爾賽宮、尼斯蔚藍海岸。\n【特色美食】法式長棍麵包、馬卡龍、紅酒燉牛肉、法式洋蔥湯。\n【旅行建議】熱門博物館建議提前數週預約門票。在餐廳用餐時，服務費通常已包含在帳單內。` },
+    '義大利': { title: '🇮🇹 義大利：露天博物館與味蕾享受', text: `【必訪亮點】羅馬競技場、威尼斯運河、佛羅倫斯百花大教堂、比薩斜塔。\n【特色美食】正宗拿坡里披薩、義大利麵、義式 Gelato 冰淇淋、提拉米蘇。\n【旅行建議】各城市間移動搭乘紅箭快鐵(Italo/Frecciarossa)最方便。小心熱門景點的扒手。` },
+    '英國': { title: '🇬🇧 英國：皇室風華與經典文化', text: `【必訪亮點】倫敦眼、大笨鐘、大英博物館、蘇格蘭愛丁堡城堡。\n【特色美食】英式炸魚薯條、下午茶、牧羊人派、蘇格蘭哈吉斯。\n【旅行建議】倫敦市區刷感應式信用卡即可搭乘地鐵。天氣多變，雨具必備。` },
+    '德國': { title: '🇩🇪 德國：童話城堡與精工城市', text: `【必訪亮點】新天鵝堡、柏林圍牆遺址、慕尼黑瑪利亞廣場、科隆大教堂。\n【特色美食】德國豬腳、脆皮香腸、黑森林蛋糕、當地手工啤酒。\n【旅行建議】週日大部分商店和超市是不營業的。若要參加慕尼黑啤酒節，需半年前預約住宿。` },
+    '西班牙': { title: '🇪🇸 西班牙：高第建築與熱情節慶', text: `【必訪亮點】聖家堂、奎爾公園、馬德里普拉多博物館、阿爾罕布拉宮。\n【特色美食】海鮮燉飯(Paella)、Tapas 小食、吉拿棒配巧克力。\n【旅行建議】當地晚餐時間較晚(約8-9點)。巴塞隆納是高第愛好者的天堂，務必參觀其現代主義建築。` },
+    '美國': { title: '🇺🇸 美國：大都會傳奇與壯麗自然', text: `【必訪亮點】紐約時代廣場、大峽谷國家公園、迪士尼樂園、金門大橋。\n【特色美食】美式漢堡、德州烤肉、紐約起司蛋糕、龍蝦捲。\n【旅行建議】美西建議租車自駕，移動較自由。美國有給小費的習慣，餐廳通常建議給予15-20%。` },
+    '澳洲': { title: '🇦🇺 澳洲：大堡礁與獨特生態', text: `【必訪亮點】雪梨歌劇院、大堡礁、烏魯魯巨岩、墨爾本大洋路。\n【特色美食】澳洲牛排、維吉麥(Vegemite)吐司、泥蟹、肉派。\n【旅行建議】澳洲紫外線極強，防曬是首要任務。看極光或野生動物需避開北半球的夏季。` },
+    '加拿大': { title: '🇨🇦 加拿大：楓葉之國與極光天堂', text: `【必訪亮點】班夫國家公園、露易絲湖、尼加拉瀑布、黃刀鎮極光。\n【特色美食】楓糖漿製品、普丁(Poutine)起司薯條、冰酒。\n【旅行建議】賞楓最佳月份是10月。前往洛磯山脈建議選擇夏季或秋季，冬季部分山路會封閉。` },
+    '土耳其': { title: '🇹🇷 土耳其：橫跨歐亞的異國風情', text: `【必訪亮點】聖索菲亞大教堂、卡帕多奇亞熱氣球、棉堡、大市集。\n【特色美食】土耳其烤肉(Kebab)、土耳其軟糖、土耳其紅茶。\n【旅行建議】在卡帕多奇亞至少預留3天，因為熱氣球受天氣影響可能取消。市集購物一定要殺價。` }
+};
+
+const tripPlans = {
+    '日本': ["Day 1: 抵達東京新宿，享受拉麵晚餐與夜景。","Day 2: 參訪淺草寺雷門，下午登上晴空塔。","Day 3: 鎌倉一日遊：灌籃高手平交道、大佛。","Day 4: 搭乘新幹線前往京都，入住和風旅館。","Day 5: 清水寺漫步，下午體驗祇園和服。","Day 6: 嵐山渡月橋與竹林小徑，品嚐豆腐料理。","Day 7: 大阪心齋橋採購，前往機場返程。"],
+    '韓國': ["Day 1: 抵達首爾，明洞購物與路邊攤美食。","Day 2: 景福宮韓服體驗，逛北村韓屋村。","Day 3: 聖水洞文青咖啡店，南山塔夜景。","Day 4: 搭乘 KTX 到達釜山，欣賞海雲台。","Day 5: 甘川洞文化村與海邊膠囊列車。","Day 6: 返回首爾，弘大體驗年輕夜生活。","Day 7: 超市伴手禮採買，前往仁川機場。"],
+    '泰國': ["Day 1: 抵達曼谷，體驗昭披耶河畔夜市。","Day 2: 曼谷大皇宮與臥佛寺，泰式按摩。","Day 3: 丹嫩莎朵水上市場體驗傳統交易。","Day 4: 搭機前往普吉島，查龍寺參拜。","Day 5: 出海 PP 島浮潛，享受陽光沙灘。","Day 6: 返回曼谷，參觀喬德夜市美食。","Day 7: 四面佛祈福，享受最後泰餐搭機。"],
+    '法國': ["Day 1: 抵達巴黎，鐵塔下野餐看夜景。","Day 2: 羅浮宮藝術之旅，漫步香榭大道。","Day 3: 凡爾賽宮金碧輝煌的宮廷體驗。","Day 4: 搭乘高鐵前往南法尼斯海岸。","Day 5: 尼斯老城探索與蔚藍海岸戲水。","Day 6: 埃茲小鎮(Eze)俯瞰地中海絕景。","Day 7: 返回巴黎，採買精品後搭機。"],
+    '義大利': ["Day 1: 羅馬競技場與古羅馬廣場探索。","Day 2: 梵蒂岡博物館與聖彼得大教堂。","Day 3: 特萊維噴泉許願，萬神殿漫步。","Day 4: 佛羅倫斯文藝復興藝術巡禮。","Day 5: 比薩斜塔拍照，搭火車往威尼斯。","Day 6: 威尼斯貢多拉船，聖馬可廣場。","Day 7: 享用 Gelato，前往米蘭或羅馬返程。"],
+    '英國': ["Day 1: 倫敦眼、大笨鐘、國會大廈拍照。","Day 2: 大英博物館與柯芬園市集。","Day 3: 倫敦塔橋與博羅市場美食。","Day 4: 搭火車前往蘇格蘭愛丁堡。","Day 5: 愛丁堡城堡與皇家哩路漫步。","Day 6: 高地一日遊，尋找尼斯湖水怪。","Day 7: 返回倫敦，皮卡迪利圓環採買。"],
+    '德國': ["Day 1: 柏林布蘭登堡門與博物館島。","Day 2: 柏林圍牆遺址，查理檢查哨。","Day 3: 搭車前往慕尼黑，品嚐豬腳啤酒。","Day 4: 新天鵝堡童話之旅(需預約)。","Day 5: 國王湖純淨自然生態探索。","Day 6: 返回慕尼黑市區，參觀 BMW 博物館。","Day 7: 瑪利亞廣場採購，前往機場。"],
+    '西班牙': ["Day 1: 巴塞隆納聖家堂與奎爾公園。","Day 2: 蘭布拉大道與波蓋利亞市場。","Day 3: 哥德區探索，晚上看佛朗明哥舞。","Day 4: 搭高鐵往馬德里，參觀普拉多。","Day 5: 馬德里皇宮與麗池公園散步。","Day 6: 托雷多古城一日遊(古羅馬風格)。","Day 7: 享用 Tapas，前往機場返程。"],
+    '美國': ["Day 1: 抵達紐約，時代廣場與百老匯。","Day 2: 自由女神像與華爾街銅牛拍照。","Day 3: 中央公園散步，大都會博物館。","Day 4: 飛往拉斯維加斯，觀賞水舞秀。","Day 5: 大峽谷國家公園壯麗奇景體驗。","Day 6: 前往洛杉磯，好萊塢星光大道。","Day 7: 聖莫尼卡海灘散心，搭機返程。"],
+    '澳洲': ["Day 1: 雪梨歌劇院與港灣大橋漫步。","Day 2: 塔龍加動物園看無尾熊與袋鼠。","Day 3: 藍山國家公園一日壯闊探索。","Day 4: 飛往墨爾本，漫步塗鴉巷咖啡街。","Day 5: 大洋路一日遊，看十二門徒石。","Day 6: 菲利普島看小企鵝歸巢。","Day 7: 墨爾本市區採買，前往機場。"],
+    '加拿大': ["Day 1: 抵達溫哥華，史丹利公園騎單車。","Day 2: 卡布蘭諾吊橋與格蘭佛島市集。","Day 3: 搭國內線前往班夫國家公園。","Day 4: 露易絲湖划船，夢蓮湖打卡。","Day 5: 哥倫比亞冰原搭乘雪車體驗。","Day 6: 班夫鎮逛街泡溫泉，放鬆身心。","Day 7: 前往卡加利機場，帶著楓糖返程。"],
+    '土耳其': ["Day 1: 伊斯坦堡藍色清真寺與聖索菲亞。","Day 2: 托普卡匹皇宮，下午逛大市集。","Day 3: 飛往卡帕多奇亞，入住洞穴飯店。","Day 4: 凌晨熱氣球體驗，看奇岩絕景。","Day 5: 地下城探索與地毯編織參訪。","Day 6: 棉堡(Pamukkale)看石灰棚。","Day 7: 返回伊斯坦堡，享受土耳其浴返程。"]
+};
+
+function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active-nav'));
+    document.getElementById(id).classList.add('active');
+    document.getElementById('btn-' + id).classList.add('active-nav');
+    window.scrollTo(0, 0);
+}
+
+function openDetail(country) {
+    const d = detailData[country];
+    if(d) {
+        document.getElementById('detailTitle').innerText = d.title;
+        document.getElementById('detailText').innerHTML = d.text.replace(/\n/g, '<br><br>');
+        document.getElementById('modal').style.display = 'flex';
+    }
+}
+function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+function filterAndShowDestinations(cat) {
+    showPage('destinations');
+    filterDestinations(cat, document.querySelector(`.filter-btn[onclick*="${cat}"]`));
+}
+
+function filterDestinations(cat, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    if(btn) btn.classList.add('active');
+    document.querySelectorAll('.card').forEach(c => {
+        if(cat === 'all' || c.getAttribute('data-category').includes(cat)) c.style.display = 'block';
+        else c.style.display = 'none';
+    });
+}
+
+function searchFromHero() {
+    const val = document.getElementById('heroSearchInput').value.trim();
+    if(val) { showPage('planner'); document.getElementById('countryInput').value = val; planTrip(); }
+}
+
+function addReview() {
+    const n = document.getElementById('reviewName').value;
+    const m = document.getElementById('reviewMsg').value;
+    if(!n || !m) return;
+    const card = document.createElement('div');
+    card.className = 'review-card';
+    card.innerHTML = `<div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;"><div class="avatar">${n[0]}</div>${n}</div><p>「${m}」</p>`;
+    document.getElementById('reviewContainer').prepend(card);
+    document.getElementById('reviewName').value = ''; document.getElementById('reviewMsg').value = '';
+}
+
+let currentQuizStep = 0;
+let userQuizScore = {};
+const quizQuestions = [
+    { question: "【第 1 步】你心目中的旅行，主要目的是什麼？", options: [{ text: "充電放鬆 😴", key: "Relax" }, { text: "深入文化 🏛️", key: "Culture" }, { text: "瘋狂玩樂 🎢", key: "Adventure" }] },
+    { question: "【第 2 步】你對預算的考量程度是？", options: [{ text: "CP 值最高 💰", key: "Budget" }, { text: "中等舒適 👍", key: "MidRange" }, { text: "品質優先 ✨", key: "Luxury" }] },
+    { question: "【第 3 步】你對食物的偏好是？", options: [{ text: "在地小吃 🍜", key: "LocalFood" }, { text: "精緻料理 🍷", key: "FineDining" }, { text: "風景優先 🥗", key: "SimpleFood" }] }
+];
+
+function nextQuizStep(selectedKey) {
+    if (selectedKey === 'restart') { currentQuizStep = 0; userQuizScore = {}; }
+    else if (selectedKey) { userQuizScore[`Q${currentQuizStep}`] = selectedKey; }
+
+    const totalSteps = quizQuestions.length;
+    document.getElementById('quizProgress').style.width = `${(currentQuizStep / totalSteps) * 100}%`;
+
+    if (currentQuizStep === totalSteps) { 
+        document.getElementById('quizButtons').innerHTML = '';
+        document.getElementById('quizQuestion').innerText = '找到答案了！';
+        document.getElementById('quizResult').innerHTML = `
+            <div style="background:#e3f2fd; padding:1.5rem; border-radius:12px; margin-top:1.5rem; text-align:left; border-left:5px solid var(--secondary);">
+                <h4>🎉 推薦目的地：日本或歐洲！</h4>
+                <p>根據您的選擇，我們建議您前往具備豐富文化與放鬆氣氛的地區。</p>
+                <button onclick="nextQuizStep('restart')" style="margin-top:10px; padding:8px 15px; background:var(--primary); color:white; border:none; border-radius:4px; cursor:pointer;">重新測驗</button>
+            </div>`;
+        return; 
+    }
+
+    const q = quizQuestions[currentQuizStep];
+    document.getElementById('quizQuestion').innerText = q.question;
+    const btnContainer = document.getElementById('quizButtons');
+    btnContainer.innerHTML = '';
+    q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.innerText = opt.text;
+        btn.onclick = () => nextQuizStep(opt.key);
+        btnContainer.appendChild(btn);
+    });
+    document.getElementById('quizResult').innerHTML = '';
+    currentQuizStep++;
+}
+
+function planTrip() {
+    const country = document.getElementById('countryInput').value.trim();
+    const resultDiv = document.getElementById('planResult');
+    const loading = document.getElementById('loadingState');
+    if (!country) return;
+
+    const plan = tripPlans[country];
+    loading.style.display = 'block';
+    resultDiv.innerHTML = '';
+
+    setTimeout(() => {
+        loading.style.display = 'none';
+        if (plan) {
+            let planHtml = `<div style="background:#f8f9fa; padding:25px; border-radius:15px; margin-top:20px; border-top:8px solid var(--secondary); box-shadow: 0 4px 15px rgba(0,0,0,0.05);"><h3 style="color:var(--primary); border-bottom:2px solid #ddd; padding-bottom:10px;">🗺️ ${country} 7 天黃金行程</h3><div style="margin-top:20px;">`;
+            plan.forEach(day => {
+                const parts = day.split(': ');
+                planHtml += `<div style="margin-bottom:15px; display:flex; gap:15px; align-items:flex-start;"><span style="background:var(--secondary); color:white; padding:4px 10px; border-radius:5px; font-weight:bold; font-size:0.9rem; white-space:nowrap;">${parts[0]}</span><p style="margin:0; color:#444;">${parts[1]}</p></div>`;
+            });
+            planHtml += `</div></div>`;
+            resultDiv.innerHTML = planHtml;
+        } else {
+            resultDiv.innerHTML = `<p style="color:orange; text-align:center; padding:20px;">抱歉，尚無「${country}」的資料。試試看日本或法國！</p>`;
+        }
+    }, 1200);
+}
+
+document.addEventListener('DOMContentLoaded', () => { nextQuizStep(null); showPage('home'); });
+</script>
+</body>
+</html>

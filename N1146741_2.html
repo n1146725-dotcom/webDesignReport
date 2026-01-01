@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gourmet Selection - Page 2</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Sans+TC:wght@300;400;700&family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            font-family: 'Noto Sans TC', sans-serif; 
+            margin: 0; 
+            background-color: #fdfcf8;
+            color: #444;
+            padding-bottom: 120px; /* 留給底部固定列 */
+        }
+
+        /* --- Header --- */
+        header { 
+            background: linear-gradient(135deg, #11998e, #38ef7d); 
+            color: white; 
+            padding: 80px 20px; 
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        h1 { font-family: 'Cinzel', serif; font-size: 3em; margin: 0; text-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        header p { font-family: 'Noto Serif TC', serif; font-size: 1.2em; margin-top: 15px; opacity: 0.9; letter-spacing: 2px; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+        /* --- 分類標題 --- */
+        .category-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2em; color: #2c3e50; 
+            margin: 60px 0 30px 0; text-align: center;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .category-title::after {
+            content: ''; display: block; width: 50px; height: 3px; 
+            background: #38ef7d; margin: 15px auto 0;
+        }
+
+        /* --- 食物網格 (Grid) --- */
+        .menu-grid {
+            display: grid;
+            /* RWD 自動排列，至少 280px 寬 */
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        /* --- 卡片設計 --- */
+        .card {
+            background: white; border-radius: 12px; overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            transition: all 0.3s ease; cursor: pointer;
+            border: 1px solid #eee;
+        }
+        .card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+
+        /* 修正：圖片容器樣式 (取代 inline style) */
+        .card-image-box {
+            position: relative;
+            width: 100%;
+        }
+
+        .card-img {
+            width: 100%; height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* --- 營養成分懸浮層 (Hover Overlay) --- */
+        .nutrition-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 200px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            backdrop-filter: blur(2px);
+        }
+        .card:hover .nutrition-overlay { opacity: 1; }
+        
+        .nutri-item { font-size: 0.9rem; margin: 3px 0; letter-spacing: 1px; color: #ddd; }
+        .nutri-item span { color: #38ef7d; font-weight: bold; margin-left: 5px; }
+
+        /* 卡片內容 */
+        .card-content { padding: 20px; text-align: center; }
+        .card-title { font-family: 'Noto Serif TC', serif; font-size: 1.1em; font-weight: 700; margin-bottom: 8px; color: #333; }
+        .card-price { 
+            font-family: 'Cinzel', serif; font-size: 1.1em; font-weight: bold; color: #11998e; 
+        }
+
+        /* --- 底部浮動計算列 --- */
+        .floating-bar {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            background: rgba(30, 30, 30, 0.95);
+            padding: 15px 40px; border-radius: 50px;
+            display: flex; align-items: center; gap: 40px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            z-index: 100;
+            width: 90%; max-width: 600px; justify-content: space-between;
+            backdrop-filter: blur(5px);
+        }
+        .total-display { font-size: 1.1rem; color: white; font-weight: 300; }
+        .total-display span { font-size: 1.8rem; font-weight: bold; color: #38ef7d; margin: 0 10px; font-family: 'Cinzel', serif; }
+        .reset-btn {
+            background: linear-gradient(45deg, #e74c3c, #c0392b); border: none; color: white; padding: 10px 25px;
+            border-radius: 30px; cursor: pointer; font-weight: bold; letter-spacing: 1px;
+            transition: 0.3s;
+        }
+        .reset-btn:hover { transform: scale(1.05); box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4); }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Gourmet Gallery</h1>
+        <p>味覺與視覺的雙重饗宴</p>
+    </header>
+
+    <div class="container" id="menuContainer">
+        </div>
+
+    <div class="floating-bar">
+        <div class="total-display">TOTAL: <span id="total">0</span> kcal</div>
+        <button class="reset-btn" onclick="reset()">RESET</button>
+    </div>
+
+<script>
+        /* ★ 圖片來源說明：
+           這裡改用 LoremFlickr 服務，它會根據關鍵字 (如 oatmeal, burger) 抓取穩定的實拍照片。
+           ?lock=數字 是為了確保每次重新整理都顯示同一張圖，不會變來變去。
+        */
+
+        const foodData = {
+            "Breakfast 活力早餐 (9道)": [
+                { name: "綜合燕麥粥", cal: 300, p: "10g", c: "45g", f: "5g", img: "https://loremflickr.com/600/400/oatmeal,porridge?lock=1" },
+                { name: "酪梨水波蛋吐司", cal: 450, p: "15g", c: "30g", f: "20g", img: "https://loremflickr.com/600/400/avocado,toast?lock=3" },
+                { name: "班尼迪克蛋", cal: 500, p: "20g", c: "25g", f: "30g", img: "https://loremflickr.com/600/400/eggs,benedict?lock=3" },
+                { name: "美式鬆餅", cal: 550, p: "8g", c: "80g", f: "15g", img: "https://loremflickr.com/600/400/pancakes,syrup?lock=4" },
+                { name: "藍莓貝果", cal: 280, p: "9g", c: "55g", f: "2g", img: "https://loremflickr.com/600/400/bagel,creamcheese?lock=2" },
+                { name: "希臘優格", cal: 200, p: "15g", c: "20g", f: "0g", img: "https://loremflickr.com/600/400/yogurt,fruit?lock=6" },
+                { name: "現烤可頌", cal: 350, p: "5g", c: "35g", f: "18g", img: "https://loremflickr.com/600/400/croissant,bakery?lock=7" },
+                { name: "綠色蔬果昔", cal: 150, p: "2g", c: "30g", f: "1g", img: "https://loremflickr.com/600/400/green,smoothie?lock=4" },
+                { name: "英式大早餐", cal: 800, p: "35g", c: "50g", f: "45g", img: "https://loremflickr.com/600/400/english,breakfast?lock=7" }
+            ],
+            "Lunch 豐盛午餐 (9道)": [
+                { name: "雞肉凱薩沙拉", cal: 350, p: "30g", c: "10g", f: "20g", img: "https://loremflickr.com/600/400/caesar,salad?lock=10" },
+                { name: "日式豪華便當", cal: 700, p: "25g", c: "80g", f: "25g", img: "https://loremflickr.com/600/400/bento,box?lock=11" },
+                { name: "起司牛肉漢堡", cal: 850, p: "40g", c: "50g", f: "50g", img: "https://loremflickr.com/600/400/burger?lock=12" },
+                { name: "瑪格麗特披薩", cal: 600, p: "20g", c: "70g", f: "25g", img: "https://loremflickr.com/600/400/pizza,margherita?lock=13" },
+                { name: "義大利肉醬麵", cal: 550, p: "25g", c: "65g", f: "15g", img: "https://loremflickr.com/600/400/spaghetti,bolognese?lock=10" },
+                { name: "總匯三明治", cal: 450, p: "20g", c: "40g", f: "20g", img: "https://loremflickr.com/600/400/club,sandwich?lock=15" },
+                { name: "加州壽司捲", cal: 400, p: "10g", c: "60g", f: "10g", img: "https://loremflickr.com/600/400/sushi,roll?lock=16" },
+                { name: "泰式炒河粉", cal: 650, p: "15g", c: "75g", f: "30g", img: "https://loremflickr.com/600/400/pad,thai?lock=17" },
+                { name: "墨西哥捲餅", cal: 700, p: "25g", c: "80g", f: "30g", img: "https://loremflickr.com/600/400/burrito?lock=18" }
+            ],
+            "Dinner 浪漫晚餐 (9道)": [
+                { name: "香煎肋眼牛排", cal: 900, p: "60g", c: "0g", f: "70g", img: "https://loremflickr.com/600/400/steak,dinner?lock=5" },
+                { name: "香草烤雞胸", cal: 350, p: "40g", c: "5g", f: "10g", img: "https://loremflickr.com/600/400/roasted,chicken?lock=2" },
+                { name: "乾煎鮭魚排", cal: 500, p: "35g", c: "0g", f: "35g", img: "https://loremflickr.com/600/400/grilled,salmon?lock=21" },
+                { name: "紅酒燉牛肉", cal: 650, p: "45g", c: "20g", f: "40g", img: "https://loremflickr.com/600/400/beef,stew?lock=22" },
+                { name: "日式豚骨拉麵", cal: 800, p: "25g", c: "90g", f: "35g", img: "https://loremflickr.com/600/400/ramen,noodle?lock=23" },
+                { name: "手工水餃", cal: 500, p: "15g", c: "60g", f: "20g", img: "https://loremflickr.com/600/400/dumplings?lock=24" },
+                { name: "印度奶油雞咖哩", cal: 750, p: "30g", c: "40g", f: "50g", img: "https://loremflickr.com/600/400/curry,chicken?lock=10" },
+                { name: "西班牙海鮮燉飯", cal: 600, p: "25g", c: "75g", f: "15g", img: "https://loremflickr.com/600/400/paella?lock=10" },
+                { name: "美式BBQ豬肋排", cal: 1000, p: "50g", c: "30g", f: "70g", img: "https://loremflickr.com/600/400/pork,ribs?lock=27" }
+            ]
+        };
+
+        const container = document.getElementById('menuContainer');
+        
+        // 自動生成 HTML 結構
+        for (const [category, foods] of Object.entries(foodData)) {
+            // 標題
+            const title = document.createElement('div');
+            title.className = 'category-title';
+            title.innerText = category;
+            container.appendChild(title);
+
+            // 網格
+            const grid = document.createElement('div');
+            grid.className = 'menu-grid';
+
+            // 卡片
+            foods.forEach(food => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = () => add(food.cal);
+                
+                card.innerHTML = `
+                    <div class="card-image-box">
+                        <img src="${food.img}" class="card-img" alt="${food.name}" loading="lazy">
+                        <div class="nutrition-overlay">
+                            <div class="nutri-item">蛋白質 Protein <span>${food.p}</span></div>
+                            <div class="nutri-item">碳水 Carbs <span>${food.c}</span></div>
+                            <div class="nutri-item">脂肪 Fat <span>${food.f}</span></div>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-title">${food.name}</div>
+                        <div class="card-price">${food.cal} kcal</div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            container.appendChild(grid);
+        }
+
+        // 熱量計算
+        let total = 0;
+        function add(cal) {
+            total += cal;
+            updateDisplay();
+        }
+        function reset() {
+            total = 0;
+            updateDisplay();
+        }
+        function updateDisplay() {
+            const display = document.getElementById('total');
+            display.innerText = total;
+            display.style.transform = "scale(1.5)";
+            setTimeout(() => display.style.transform = "scale(1)", 200);
+        }
+    </script>
+</body>
+</html>

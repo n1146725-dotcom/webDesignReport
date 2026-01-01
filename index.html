@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>網站應用程式設計-期末報告 | Final Report</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Inter:wght@100;400;900&family=Noto+Sans+TC:wght@300;700&display=swap"
+      rel="stylesheet">
+
+    <style>
+      :root {
+        --hue: 185;
+        --primary: hsl(var(--hue), 100%, 50%);
+        --accent: hsl(calc(var(--hue) + 40), 100%, 60%);
+        --bg: #010408;
+        --glass: rgba(255, 255, 255, 0.03);
+        --border: rgba(255, 255, 255, 0.1);
+        --transition: all 0.4s cubic-bezier(0.15, 1, 0.3, 1);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      .no-select {
+        user-select: none;
+      }
+
+      body {
+        font-family: 'Inter', 'Noto Sans TC', sans-serif;
+        background-color: var(--bg);
+        color: #fff;
+        min-height: 100vh;
+        width: 100vw;
+        overflow-x: hidden;
+        background:
+          radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), hsla(var(--hue), 100%, 15%, 0.3), transparent 40%),
+          var(--bg);
+      }
+
+      .crt-overlay {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 9999;
+        background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.05) 50%);
+        background-size: 100% 4px;
+        opacity: 0.1;
+      }
+
+      main {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        padding: 2vh 3vw;
+        max-width: 1600px;
+        margin: 0 auto;
+        gap: 2vh;
+      }
+
+      header {
+        text-align: center;
+        flex-shrink: 0;
+        padding: 4vh 0;
+        background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.8)), url('media/back22.jpg');
+        background-size: cover;
+        background-position: center;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero-title {
+        font-family: 'Syncopate', sans-serif;
+        font-size: clamp(1.5rem, 5vh, 3rem);
+        font-weight: 700;
+        text-transform: uppercase;
+        background: linear-gradient(to bottom, #fff 30%, var(--primary) 150%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: 4px;
+      }
+
+      .stage {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5vw;
+        flex-shrink: 0;
+      }
+
+      .member-card {
+        --local-hue: var(--hue);
+        background: linear-gradient(135deg, var(--glass), rgba(255, 255, 255, 0.01));
+        border: 1px solid var(--border);
+        padding: 2vh 1.5vw;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5vh;
+        transition: var(--transition);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        cursor: pointer;
+      }
+
+      .member-card:hover {
+        border-color: hsla(var(--local-hue), 100%, 60%, 0.5);
+        background: hsla(var(--local-hue), 100%, 50%, 0.1);
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      }
+
+      .card-no {
+        font-family: monospace;
+        font-size: 0.85rem;
+        color: hsl(var(--local-hue), 100%, 60%);
+        opacity: 0.8;
+      }
+
+      .member-name {
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+
+      .member-role {
+        font-size: 0.9rem;
+        color: hsla(var(--local-hue), 100%, 80%, 0.7);
+      }
+
+      .portfolio-section {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 2vh;
+        margin-top: 2vh;
+      }
+
+      .portfolio {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 1.5vw;
+      }
+
+      @media (max-width: 1400px) {
+        .portfolio {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      @media (max-width: 900px) {
+        .portfolio {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 600px) {
+        .portfolio {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .portfolio-item {
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        padding: 2.5vh 1.5vw;
+        transition: var(--transition);
+        opacity: 0;
+        transform: translateY(20px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 180px;
+        background-size: cover;
+        background-position: center;
+      }
+
+      .portfolio-item.active {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .link-node {
+        border: 1px dashed var(--primary);
+        text-decoration: none;
+        color: inherit;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .link-node:hover {
+        border-style: solid;
+        box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5), 0 0 20px hsla(var(--hue), 100%, 50%, 0.3);
+      }
+
+      .tag {
+        font-family: monospace;
+        font-size: 0.65rem;
+        padding: 3px 8px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 4px;
+        color: var(--primary);
+        border: 1px solid hsla(var(--hue), 100%, 50%, 0.2);
+      }
+
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.95);
+        z-index: 10000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(20px);
+      }
+
+      .modal-content {
+        padding: 5vh;
+        border: 1px solid var(--primary);
+        border-radius: 20px;
+        background: #000;
+        text-align: center;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 0 50px hsla(var(--hue), 100%, 50%, 0.2);
+      }
+
+      .close-btn {
+        margin-top: 30px;
+        padding: 12px 40px;
+        background: none;
+        border: 1px solid var(--primary);
+        color: var(--primary);
+        cursor: pointer;
+        font-family: 'Syncopate';
+        transition: all 0.3s;
+      }
+
+      .close-btn:hover {
+        background: var(--primary);
+        color: #000;
+      }
+
+      .decor-line {
+        position: absolute;
+        background: linear-gradient(to bottom, transparent, var(--primary), transparent);
+        width: 1px;
+        pointer-events: none;
+        animation: flow 4s linear infinite;
+      }
+
+      @keyframes flow {
+        from {
+          transform: translateY(-30vh);
+          opacity: 0;
+        }
+
+        50% {
+          opacity: 0.2;
+        }
+
+        to {
+          transform: translateY(130vh);
+          opacity: 0;
+        }
+      }
+    </style>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const cards = document.querySelectorAll('.member-card');
+        const portfolio = document.getElementById('portfolio');
+        const modal = document.getElementById('sys-modal');
+
+        const projectData = {
+          "1": {
+            name: "趙煥宇",
+            title: "股市走勢預測系統",
+            pages: ["index", "N1146725_1", "N1146725_2"],
+            desc: "整合多種技術指標，利用模型預測股市未來趨勢。身為組長，同時負責整合期末首頁。"
+          },
+          "2": {
+            name: "許瑋麟",
+            title: "都會生活的記憶",
+            pages: ["N1146718_1", "N1146718_2", "N1146718_3"],
+            desc: "都會生活的記憶，建築與生活。"
+          },
+          "3": {
+            name: "黃炅烊",
+            title: "影音頻道介紹",
+            pages: ["N1146740_1", "N1146740_2", "N1146740_3"],
+            desc: "頻道數據，吸引力的簡介文字。"
+          },
+          "4": {
+            name: "謝俊瑋",
+            title: "生活植栽的塗鴉",
+            pages: ["N1146741_1", "N1146741_2", "N1146741_3"],
+            desc: "生活植栽的塗鴉，生活的小巧思。"
+          },
+          "5": {
+            name: "謝家驊",
+            title: "世界旅遊規劃(內含3頁)",
+            pages: ["N1146748_1"],
+            desc: "提供一站式的旅遊路線規劃與景點推薦，支援多國語言。"
+          }
+        };
+
+        document.addEventListener('mousemove', (e) => {
+          const x = (e.clientX / window.innerWidth) * 100;
+          const y = (e.clientY / window.innerHeight) * 100;
+          document.body.style.setProperty('--mouse-x', `${x}%`);
+          document.body.style.setProperty('--mouse-y', `${y}%`);
+        });
+
+        cards.forEach(card => {
+          card.addEventListener('mouseenter', () => {
+            const id = card.getAttribute('data-id');
+            const hue = getComputedStyle(card).getPropertyValue('--local-hue');
+            document.documentElement.style.setProperty('--hue', hue.trim());
+            updatePortfolio(id);
+          });
+
+          card.addEventListener('click', () => {
+            const id = card.getAttribute('data-id');
+            const info = projectData[id];
+            openModal(info);
+          });
+        });
+
+        function updatePortfolio(id) {
+          const info = projectData[id];
+          portfolio.innerHTML = '';
+          document.getElementById('data-status').innerText = `NODE_${id}_CONNECTED`;
+
+          // 生成作品連結區塊
+          info.pages.forEach((pageName, index) => {
+            const linkNode = document.createElement('a');
+            linkNode.href = `${pageName}.html`;
+            linkNode.className = 'portfolio-item active link-node';
+            linkNode.style.backgroundImage = `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.8)), url('media/${pageName}.jpg')`;
+
+            const displayTitle = (pageName === 'index') ? '前往期末網站首頁' : `前往作品 ${index + (info.pages.includes('index') ? 0 : 1)}`;
+
+            linkNode.innerHTML = `
+            <span style="font-family: monospace; font-size: 0.65rem; opacity: 0.8; margin-bottom: 8px; color: var(--primary);">EXTERNAL_LINK_0${index + 1}</span>
+            <h4 style="font-size: 1.1rem; margin-bottom: 8px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">${displayTitle}</h4>
+            <p style="font-size: 0.75rem; opacity: 0.9;">${pageName}.html</p>
+            <div style="margin-top: 15px; font-size: 0.65rem; color: var(--primary); font-weight: bold;">CLICK ACCESS →</div>
+          `;
+            portfolio.appendChild(linkNode);
+          });
+
+          // 生成狀態數據區塊
+          const statusNode = document.createElement('div');
+          statusNode.className = 'portfolio-item active';
+          statusNode.innerHTML = `
+          <span style="font-family: monospace; font-size: 0.65rem; opacity: 0.6; margin-bottom: 8px;">DASHBOARD</span>
+          <p style="font-size: 0.85rem; line-height: 1.5;">狀態：穩定運行<br>連結數：${info.pages.length}<br>等級：${id === "1" ? "LEAD" : "DEV"}</p>
+        `;
+          portfolio.appendChild(statusNode);
+        }
+
+        window.openModal = function (info) {
+          document.getElementById('modal-title').innerText = info.title;
+          document.getElementById('modal-desc').innerText = info.desc;
+          modal.style.display = 'flex';
+        };
+
+        window.closeModal = function () {
+          modal.style.display = 'none';
+        };
+
+        function initDecorations() {
+          for (let i = 0; i < 10; i++) {
+            const line = document.createElement('div');
+            line.className = 'decor-line';
+            line.style.height = (Math.random() * 20 + 10) + 'vh';
+            line.style.left = Math.random() * 100 + 'vw';
+            line.style.top = Math.random() * 100 + 'vh';
+            line.style.animationDelay = Math.random() * 4 + 's';
+            document.body.appendChild(line);
+          }
+        }
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeModal();
+        });
+
+        initDecorations();
+        updatePortfolio("1");
+      });
+    </script>
+  </head>
+
+  <body class="no-select">
+    <div class="crt-overlay"></div>
+    <div class="modal" id="sys-modal">
+      <div class="modal-content">
+        <h2 id="modal-title" style="font-family: Syncopate; color: #fff; margin-bottom: 2vh;">NODE_SELECTED</h2>
+        <p id="modal-desc" style="opacity: 0.7; font-size: 1rem; line-height: 1.6; margin-bottom: 3vh;"></p>
+        <button class="close-btn" onclick="closeModal()">BACK TO MAIN</button>
+      </div>
+    </div>
+
+    <main>
+      <header>
+        <p style="letter-spacing: 0.5em; font-size: 0.7rem; opacity: 0.6; margin-bottom: 1vh; font-weight: 300;">
+          Web Application Design - Final Report
+        </p>
+        <h1 class="hero-title">網站應用程式設計 授課老師：劉先章</h1>
+      </header>
+
+      <div class="stage">
+        <div class="member-card" style="--local-hue: 195" data-id="1">
+          <div class="card-no">N1146725</div>
+          <div>
+            <div class="member-name">趙煥宇</div>
+            <div class="member-role">股市走勢預測系統</div>
+          </div>
+        </div>
+        <div class="member-card" style="--local-hue: 280" data-id="2">
+          <div class="card-no">N1146718</div>
+          <div>
+            <div class="member-name">許瑋麟</div>
+            <div class="member-role">都會生活的記憶</div>
+          </div>
+        </div>
+        <div class="member-card" style="--local-hue: 340" data-id="3">
+          <div class="card-no">N1146740</div>
+          <div>
+            <div class="member-name">黃炅烊</div>
+            <div class="member-role">星羽頻道簡介</div>
+          </div>
+        </div>
+        <div class="member-card" style="--local-hue: 155" data-id="4">
+          <div class="card-no">N1146741</div>
+          <div>
+            <div class="member-name">謝俊瑋</div>
+            <div class="member-role">生活植栽的塗鴉</div>
+          </div>
+        </div>
+        <div class="member-card" style="--local-hue: 45" data-id="5">
+          <div class="card-no">N1146748</div>
+          <div>
+            <div class="member-name">謝家驊</div>
+            <div class="member-role">世界旅遊規劃(內含3頁)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="portfolio-section">
+        <div
+          style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 1vh;">
+          <h3 style="font-size: 0.8rem; letter-spacing: 2px; font-family: Syncopate; opacity: 0.8;">NODE_DETAIL_EXPLORER
+          </h3>
+          <span id="data-status" style="font-size: 0.7rem; color: var(--primary); font-family: monospace;">STATUS:
+            READY</span>
+        </div>
+        <div class="portfolio" id="portfolio"></div>
+      </div>
+    </main>
+  </body>
+
+</html>
